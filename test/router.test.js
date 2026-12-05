@@ -17,6 +17,8 @@ test('matches whole terms and phrases, then ranks cross-domain candidates', () =
   assert.equal(route.capability, 'version-control')
   assert.deepEqual(route.tools, [{ id: 'github', kind: 'mcp' }])
   assert.deepEqual(route.candidates.map(item => item.id), ['version-control', 'document-review'])
+  const wrapped = '[Task handoff]\nPrevious: GitHub pull request\nBrief: Review the NDA'
+  assert.equal(routeIntent(wrapped).capability, 'document-review')
   assert.equal(routeIntent('Participate in the happy dance').capability, null)
   assert.equal(routeIntent('Open crossref').capability, 'source-discovery')
   assert.equal(routeIntent('Review the peer-reviewed study').capability, 'source-discovery')

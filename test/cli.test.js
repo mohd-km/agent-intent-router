@@ -51,3 +51,16 @@ test('setup writes safe defaults and preserves existing settings', async t => {
   assert.match(second.stdout, /already exists/)
   assert.equal(await readFile(join(cwd, '.env'), 'utf8'), contents)
 })
+
+test('CLI persists feedback and returns a Fast work packet', async t => {
+  const { run } = await fixture(t)
+  const entry = run('cli', ['--record-feedback', 'finance', 'Handle volunteer stipends and reimbursements'])
+  assert.equal(entry.status, 0, entry.stderr)
+  assert.equal(JSON.parse(entry.stdout).department, 'finance')
+  const score = run('cli', ['--score-feedback', 'Review stipends and reimbursements'])
+  assert.equal(score.status, 0, score.stderr)
+  assert.deepEqual(JSON.parse(score.stdout), { finance: 1 })
+  const packet = run('cli', ['--pack', 'Summarize this: The library closes at noon.'])
+  assert.equal(packet.status, 0, packet.stderr)
+  assert.equal(JSON.parse(packet.stdout).simple_llm_only, true)
+})

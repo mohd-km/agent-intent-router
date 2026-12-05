@@ -32,6 +32,9 @@ for (const [department, text] of Object.entries(cases)) {
     assert.ok(result.contextPack.lens)
     assert.ok(result.contextPack.playbooks.length)
     assert.ok(result.contextPack.skills.length)
+    assert.ok(result.contextPack.standing_brief)
+    assert.ok(result.contextPack.quality_policy.verify.length)
+    assert.ok(result.contextPack.quality_policy.approval_required_for.length)
   })
 }
 
@@ -139,4 +142,108 @@ test('mock is deterministic and context packs are independent copies', async t =
   assert.equal(second.source, 'cache')
   assert.equal(second.department, 'finance')
   assert.deepEqual(second.contextPack.playbooks, ['financial-review'])
+})
+
+test('strips recognized wrappers and prefixes before planning and department scoring', () => {
+  const match = classifyRules([
+    '[Task handoff]',
+    'Previous work covered a production incident and service outage.',
+    'Brief: Fast mode: /research Please compare primary sources for a systematic review'
+  ].join('\n'))
+  assert.equal(match.text, 'compare primary sources for a systematic review')
+  assert.equal(match.primary, 'research')
+  assert.equal(match.secondary_function, null)
+  assert.equal(classifyRules('Instruction from Example (notes app, mode=auto): /ux Review the wireframe').primary, 'design')
+  assert.equal(classifyRules('Unknown: Compare primary sources').text, 'Unknown: Compare primary sources')
+  assert.equal(classifyRules('https://example.test/').text, 'https://example.test/')
+})
+
+test('bounded transformations use Fast and skip model fallback and tool lookup', async t => {
+  const dataDir = await directory(t)
+  const router = createRouter({ dataDir, provider: {
+    id: 'frontier-spy',
+    classify() { assert.fail('A bounded request reached the fallback provider') }
+  }, onError(error) { throw error } })
+  const text = 'Request: Could you summarize this: Deploy the app and then file the tax return?'
+  const packet = await router.buildWorkPacket(text)
+  assert.equal(packet.classification.department, null)
+  assert.equal(packet.objective, 'summarize this: Deploy the app and then file the tax return?')
+  assert.equal(packet.tier, 'fast')
+  assert.equal(packet.simple_llm_only, true)
+  assert.deepEqual(packet.route.tools, [])
+  assert.deepEqual(await readdir(dataDir), [])
+  assert.equal(classifyRules('Explain photosynthesis.').simple_llm_only, true)
+  assert.equal(classifyRules('Draft a two-line birthday invitation.').simple_llm_only, true)
+})
+
+test('keeps state changes, external context, oversize requests and explicit Think out of the simple path', () => {
+  const cases = [
+    'Summarize this and then send it: Sample minutes',
+    'Summarize this and email it: Sample minutes',
+    'Summarize this; send a copy: Sample minutes',
+    'Rewrite the source code to use a loop.',
+    'Summarize the attached invoice.',
+    'Think mode: Describe photosynthesis',
+    'Engine: example. Describe photosynthesis.',
+    { text: 'Rewrite this: An example.', context: ['Additional context'] },
+    { text: 'Rewrite this: An example.', attachments: ['example.txt'] },
+    'Sort this out',
+    'Summarize: ' + 'sample '.repeat(400),
+    'Summarize the list\n' + '- sample\n'.repeat(21)
+  ]
+  for (const item of cases) {
+    const result = classifyRules(item)
+    assert.equal(result.tier, 'think', result.text)
+    assert.equal(result.simple_llm_only, false, result.text)
+  }
+})
+
+test('directed and decisive handoffs attach two isolated department policies', async () => {
+  const router = createRouter({ provider: 'rules' })
+  const text = 'Review the NDA for cash flow projections'
+  const { classification } = await router.buildWorkPacket(text)
+  assert.equal(classification.department, 'legal')
+  assert.equal(classification.primary, 'legal')
+  assert.equal(classification.secondary_function, 'finance')
+  assert.ok(classification.contextPack.standing_brief)
+  assert.ok(classification.contextPack.quality_policy.verify.includes('Quote the relevant clauses.'))
+  assert.ok(classification.secondaryContextPack.quality_policy.approval_required_for.includes('payment'))
+  classification.secondaryContextPack.quality_policy.approval_required_for.length = 0
+  assert.ok((await router.classify(text)).secondaryContextPack.quality_policy.approval_required_for.length)
+  const explicit = await router.classify('/ops Review the NDA and document the legal clause')
+  assert.equal(explicit.primary, 'ops')
+  assert.equal(explicit.secondary_function, 'legal')
+  const decisive = await router.classify('Check the production incident, health check, and deployment pipeline for the API with unit tests')
+  assert.equal(decisive.primary, 'ops')
+  assert.equal(decisive.secondary_function, 'eng')
+})
+
+test('corrections tune ambiguous requests across instances without storing raw text or duplicating a correction', async t => {
+  const dataDir = await directory(t)
+  const options = { dataDir, provider: 'rules' }
+  const router = createRouter(options)
+  const text = 'Handle fixture stipends and reimbursements'
+  assert.equal((await router.classify(text)).primary, null)
+  await Promise.all([
+    router.recordFeedback(text, 'finance'),
+    createRouter(options).recordFeedback('Handle green stipends and reimbursements', 'finance')
+  ])
+  const second = createRouter(options)
+  await second.recordFeedback('REQUEST: PLEASE HANDLE FIXTURE STIPENDS AND REIMBURSEMENTS', 'finance')
+  assert.deepEqual(await second.scoreFeedback('Review stipends and reimbursements'), { finance: 2 })
+  assert.equal((await second.classify('Handle stipends and reimbursements for the fixture')).primary, 'finance')
+  assert.equal((await second.classify('/legal ' + text)).primary, 'legal')
+  const folder = join(dataDir, 'feedback')
+  const filenames = await readdir(folder)
+  assert.equal(filenames.length, 2)
+  for (const name of filenames) {
+    const stored = JSON.parse(await readFile(join(folder, name), 'utf8'))
+    assert.deepEqual(Object.keys(stored), ['department', 'terms'])
+    assert.equal(stored.department, 'finance')
+  }
+  await second.recordFeedback(text, 'ops')
+  assert.deepEqual(await second.scoreFeedback('stipends reimbursements'), {})
+  await writeFile(join(folder, 'a'.repeat(64) + '.json'), 'truncated')
+  assert.deepEqual(await second.scoreFeedback('stipends reimbursements'), {})
+  await assert.rejects(second.recordFeedback(text, 'unknown'), /Unknown department/)
 })
