@@ -1,0 +1,400 @@
+{
+  "eng": {
+    "label": "Engineering",
+    "aliases": [
+      "engineering",
+      "dev",
+      "code"
+    ],
+    "priors": {
+      "apps": [
+        "build",
+        "development"
+      ],
+      "channels": [
+        "engineering"
+      ]
+    },
+    "pack": {
+      "scope": "Build, debug, and maintain software.",
+      "lens": "Trace the failing path and verify the change through its normal entry point.",
+      "playbooks": [
+        "software-change"
+      ],
+      "skills": [
+        "tests",
+        "version control"
+      ]
+    },
+    "signals": {
+      "strong": [
+        "\\b(?:unit tests?|integration tests?|stack trace|compile error)\\b",
+        "\\b(?:code review|pull request|software architecture)\\b",
+        "\\b(?:fix (?:a |the )?(?:bug|crash)|implement (?:an? |the )?(?:api|endpoint))\\b",
+        "\\b(?:javascript|typescript)\\b"
+      ],
+      "weak": [
+        "\\b(?:code|api|repo|repository|bug|debug|test|refactor|migration|build|login|endpoint)\\b"
+      ],
+      "fallback": [
+        "^(?:please )?(?:fix|implement|refactor|debug)\\b"
+      ]
+    }
+  },
+  "research": {
+    "label": "Research",
+    "aliases": [
+      "res",
+      "analysis"
+    ],
+    "priors": {
+      "apps": [
+        "research",
+        "library"
+      ],
+      "channels": [
+        "research"
+      ]
+    },
+    "pack": {
+      "scope": "Find and assess evidence.",
+      "lens": "Record primary sources, compare their methods, and flag gaps.",
+      "playbooks": [
+        "evidence-review"
+      ],
+      "skills": [
+        "source search",
+        "citations"
+      ]
+    },
+    "signals": {
+      "strong": [
+        "\\b(?:literature review)\\b",
+        "\\b(?:systematic review)\\b",
+        "\\b(?:peer[- ]reviewed)\\b",
+        "\\b(?:academic papers?)\\b",
+        "\\b(?:fact[- ]check(?:ing)?)\\b",
+        "\\b(?:competitor analysis)\\b",
+        "\\b(?:primary sources)\\b",
+        "\\b(?:evidence synthesis)\\b"
+      ],
+      "weak": [
+        "\\b(?:research|compare|evidence|study|studies|papers?|citations?|benchmark|literature|investigate|guidelines)\\b"
+      ],
+      "fallback": [
+        "^(?:please )?(?:research|investigate|compare)\\b"
+      ]
+    }
+  },
+  "design": {
+    "label": "Design",
+    "aliases": [
+      "ux",
+      "ui"
+    ],
+    "priors": {
+      "apps": [
+        "design",
+        "figma"
+      ],
+      "channels": [
+        "design"
+      ]
+    },
+    "pack": {
+      "scope": "Work on interfaces, layouts, and visual design.",
+      "lens": "Review hierarchy, legibility, and interaction at the intended sizes.",
+      "playbooks": [
+        "interface-review"
+      ],
+      "skills": [
+        "mockups",
+        "accessibility"
+      ]
+    },
+    "signals": {
+      "strong": [
+        "\\b(?:figma)\\b",
+        "\\b(?:wireframes?)\\b",
+        "\\b(?:mockups?)\\b",
+        "\\b(?:design systems?)\\b",
+        "\\b(?:typography)\\b",
+        "\\b(?:logo design)\\b",
+        "\\b(?:colou?r palette)\\b",
+        "\\b(?:mobile layout)\\b",
+        "\\b(?:visual hierarchy)\\b"
+      ],
+      "weak": [
+        "\\b(?:design|layouts?|theme|spacing|typography|contrast|palette|icons?|interface|polish|visual)\\b"
+      ],
+      "fallback": [
+        "^(?:please )?(?:redesign|restyle)\\b"
+      ]
+    }
+  },
+  "ops": {
+    "label": "Operations",
+    "aliases": [
+      "operations",
+      "infra"
+    ],
+    "priors": {
+      "apps": [
+        "operations",
+        "monitoring"
+      ],
+      "channels": [
+        "on-call"
+      ]
+    },
+    "pack": {
+      "scope": "Run services and coordinate operational work.",
+      "lens": "Check current state, define a recovery path, and verify service health.",
+      "playbooks": [
+        "service-operations"
+      ],
+      "skills": [
+        "monitoring",
+        "deployment"
+      ]
+    },
+    "signals": {
+      "strong": [
+        "\\b(?:production incident)\\b",
+        "\\b(?:on[- ]call)\\b",
+        "\\b(?:service outage)\\b",
+        "\\b(?:health check)\\b",
+        "\\b(?:restore from backup)\\b",
+        "\\b(?:deployment pipeline)\\b",
+        "\\b(?:incident response)\\b",
+        "\\b(?:uptime monitor)\\b"
+      ],
+      "weak": [
+        "\\b(?:deploy|outage|release|rollback|server|backup|logs|monitoring|incident|uptime)\\b"
+      ],
+      "fallback": [
+        "^(?:please )?(?:deploy|restore)\\b"
+      ]
+    }
+  },
+  "finance": {
+    "label": "Finance",
+    "aliases": [
+      "fin",
+      "accounting"
+    ],
+    "priors": {
+      "apps": [
+        "finance",
+        "accounting"
+      ],
+      "channels": [
+        "finance"
+      ]
+    },
+    "pack": {
+      "scope": "Plan budgets, review costs, and reconcile records.",
+      "lens": "Check units, periods, and source figures before drawing conclusions.",
+      "playbooks": [
+        "financial-review"
+      ],
+      "skills": [
+        "spreadsheet",
+        "accounting"
+      ]
+    },
+    "signals": {
+      "strong": [
+        "\\b(?:cash flow)\\b",
+        "\\b(?:bank statement)\\b",
+        "\\b(?:profit and loss)\\b",
+        "\\b(?:tax return)\\b",
+        "\\b(?:accounts payable)\\b",
+        "\\b(?:balance sheet)\\b",
+        "\\b(?:reconcile (?:the )?ledger)\\b",
+        "\\b(?:expense reports?)\\b"
+      ],
+      "weak": [
+        "\\b(?:budget|tax|invoice|cash|cost|expenses?|revenue|margin|ledger|pricing)\\b"
+      ],
+      "fallback": [
+        "^(?:please )?(?:reconcile|budget)\\b"
+      ]
+    }
+  },
+  "legal": {
+    "label": "Legal",
+    "aliases": [
+      "law",
+      "compliance"
+    ],
+    "priors": {
+      "apps": [
+        "legal"
+      ],
+      "channels": [
+        "legal"
+      ]
+    },
+    "pack": {
+      "scope": "Review agreements and compliance requirements.",
+      "lens": "Identify jurisdiction, source clauses, obligations, and open questions.",
+      "playbooks": [
+        "contract-review"
+      ],
+      "skills": [
+        "document review",
+        "official sources"
+      ]
+    },
+    "signals": {
+      "strong": [
+        "\\b(?:non[- ]disclosure agreement)\\b",
+        "\\b(?:nda)\\b",
+        "\\b(?:legal clause)\\b",
+        "\\b(?:data processing agreement)\\b",
+        "\\b(?:terms of service)\\b",
+        "\\b(?:contract review)\\b",
+        "\\b(?:court filing)\\b",
+        "\\b(?:regulatory filing)\\b"
+      ],
+      "weak": [
+        "\\b(?:contract|clause|agreement|legal|compliance|jurisdiction|liability|licen[cs]e)\\b"
+      ],
+      "fallback": [
+        "^(?:please )?(?:review the contract)\\b"
+      ]
+    }
+  },
+  "sales": {
+    "label": "Sales",
+    "aliases": [
+      "bizdev"
+    ],
+    "priors": {
+      "apps": [
+        "sales",
+        "crm"
+      ],
+      "channels": [
+        "sales"
+      ]
+    },
+    "pack": {
+      "scope": "Qualify prospects and prepare sales conversations.",
+      "lens": "Check account context and record the next step for the opportunity.",
+      "playbooks": [
+        "sales-preparation"
+      ],
+      "skills": [
+        "CRM",
+        "account research"
+      ]
+    },
+    "signals": {
+      "strong": [
+        "\\b(?:qualified leads?)\\b",
+        "\\b(?:sales pipeline)\\b",
+        "\\b(?:crm)\\b",
+        "\\b(?:sales call)\\b",
+        "\\b(?:sales prospect)\\b",
+        "\\b(?:deal stage)\\b",
+        "\\b(?:sales outreach)\\b"
+      ],
+      "weak": [
+        "\\b(?:prospects?|leads?|outreach|deal|pipeline|accounts?|follow[- ]up|sales|pricing)\\b"
+      ],
+      "fallback": [
+        "^(?:please )?(?:qualify)\\b"
+      ]
+    }
+  },
+  "marketing": {
+    "label": "Marketing",
+    "aliases": [
+      "mktg",
+      "growth"
+    ],
+    "priors": {
+      "apps": [
+        "marketing",
+        "campaigns"
+      ],
+      "channels": [
+        "marketing"
+      ]
+    },
+    "pack": {
+      "scope": "Plan campaigns and write for an audience.",
+      "lens": "Define the audience, channel, and claim before drafting copy.",
+      "playbooks": [
+        "campaign-draft"
+      ],
+      "skills": [
+        "content review",
+        "analytics"
+      ]
+    },
+    "signals": {
+      "strong": [
+        "\\b(?:campaign brief)\\b",
+        "\\b(?:content calendar)\\b",
+        "\\b(?:search engine optimi[sz]ation)\\b",
+        "\\b(?:seo)\\b",
+        "\\b(?:landing page copy)\\b",
+        "\\b(?:brand messaging)\\b",
+        "\\b(?:ad copy)\\b",
+        "\\b(?:email newsletter)\\b"
+      ],
+      "weak": [
+        "\\b(?:marketing|campaign|copy|brand|ads|newsletter|audience|content|impressions)\\b"
+      ],
+      "fallback": [
+        "^(?:please )?(?:promote|publicise)\\b"
+      ]
+    }
+  },
+  "personal": {
+    "label": "Personal",
+    "aliases": [
+      "life"
+    ],
+    "priors": {
+      "apps": [
+        "personal",
+        "planner"
+      ],
+      "channels": [
+        "personal"
+      ]
+    },
+    "pack": {
+      "scope": "Organise errands, reminders, and personal plans.",
+      "lens": "Record dates, priorities, and constraints in the request.",
+      "playbooks": [
+        "personal-plan"
+      ],
+      "skills": [
+        "calendar",
+        "task list"
+      ]
+    },
+    "signals": {
+      "strong": [
+        "\\b(?:grocery|groceries)\\b",
+        "\\b(?:packing list)\\b",
+        "\\b(?:personal reminder)\\b",
+        "\\b(?:meal plan)\\b",
+        "\\b(?:weekend itinerary)\\b",
+        "\\b(?:shopping list)\\b",
+        "\\b(?:dentist appointment)\\b"
+      ],
+      "weak": [
+        "\\b(?:errands?|calendar|reminders?|appointments?|travel|packing|weekend|groceries|shopping)\\b"
+      ],
+      "fallback": [
+        "^(?:please )?(?:remind me|plan my)\\b"
+      ]
+    }
+  }
+}

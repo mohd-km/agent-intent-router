@@ -1,0 +1,84 @@
+#!/usr/bin/env node
+import { parseArgs } from 'node:util'
+import { createRouter, auditCatalog, loadCatalog, registerTool } from './index.js'
+import { settings } from './settings.js'
+
+const help = `agent-intent-router [mode] [options] <request>
+
+  --route, --tool       Find a capability, tools and a playbook (default)
+  --classify            Classify one request
+  --batch               Classify a JSON array from stdin
+  --pack                Build a work packet with both routes
+  --audit-coverage      Check for gaps in the tool catalog
+  --add-tool ID DOMAIN  Register a local tool
+  --kind mcp|native     Set the registered tool's kind (default: mcp)
+  --keyword WORD        Add a keyword or phrase (repeatable)
+  --app NAME            Supply an app prior
+  --channel NAME        Supply a channel prior
+  --title TEXT          Supply a task title
+  --provider NAME       Override ROUTER_PROVIDER for classification
+  --data-dir PATH       Override the local data directory
+  --help                Show this help
+`
+
+async function main() {
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: {
+      route: { type: 'boolean' }, tool: { type: 'boolean' }, classify: { type: 'boolean' },
+      batch: { type: 'boolean' }, pack: { type: 'boolean' }, help: { type: 'boolean' },
+      'audit-coverage': { type: 'boolean' }, 'add-tool': { type: 'boolean' },
+      kind: { type: 'string' }, keyword: { type: 'string', multiple: true },
+      app: { type: 'string' }, channel: { type: 'string' }, title: { type: 'string' },
+      provider: { type: 'string' }, 'data-dir': { type: 'string' }
+    }
+  })
+  if (values.help || !process.argv[2]) {
+    process.stdout.write(help)
+    return
+  }
+  const modes = ['route', 'tool', 'classify', 'batch', 'pack', 'audit-coverage', 'add-tool']
+  const chosen = modes.filter(mode => values[mode])
+  if (chosen.length > 1) throw new Error('Choose one mode')
+  const mode = chosen[0] ?? 'route'
+  const config = settings()
+  const dataDir = values['data-dir'] ?? config.dataDir
+  const text = positionals.join(' ')
+  let result
+  if (mode === 'add-tool') {
+    if (positionals.length !== 2) throw new Error('Expected --add-tool ID DOMAIN')
+    result = await registerTool(...positionals, { dataDir, kind: values.kind, keywords: values.keyword })
+  } else if (mode === 'audit-coverage') {
+    if (positionals.length) throw new Error('The audit takes no request text')
+    result = auditCatalog(loadCatalog(dataDir))
+    if (!result.ok) process.exitCode = 1
+  } else {
+    const classification = ['classify', 'batch', 'pack'].includes(mode)
+    const router = createRouter({
+      ...config, dataDir,
+      provider: classification ? values.provider ?? config.provider : 'rules',
+      onError: error => console.error('Classification fallback:', error.message)
+    })
+    if (mode === 'batch') {
+      if (positionals.length) throw new Error('Pass batch items as JSON on stdin')
+      let input = ''
+      process.stdin.setEncoding('utf8')
+      for await (const chunk of process.stdin) input += chunk
+      const items = JSON.parse(input)
+      if (!Array.isArray(items)) throw new Error('Expected a JSON array')
+      result = await router.classifyBatch(items)
+    } else {
+      if (!text.trim()) throw new Error('Supply request text or use --help')
+      const item = { text, app: values.app, channel: values.channel, title: values.title }
+      if (mode === 'classify') result = await router.classify(item)
+      else if (mode === 'pack') result = await router.buildWorkPacket(item)
+      else result = router.routeIntent(text)
+    }
+  }
+  console.log(JSON.stringify(result, null, 2))
+}
+
+main().catch(error => {
+  console.error(error.message)
+  process.exitCode = 1
+})

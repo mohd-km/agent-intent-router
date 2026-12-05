@@ -1,0 +1,384 @@
+{
+  "domains": {
+    "source-discovery": {
+      "keywords": [
+        "evidence",
+        "primary sources",
+        "academic papers",
+        "literature review",
+        "fact check",
+        "peer reviewed",
+        "source search"
+      ],
+      "tools": [
+        "crossref",
+        "web-search"
+      ],
+      "defaultPlaybook": "evidence-review"
+    },
+    "version-control": {
+      "keywords": [
+        "git",
+        "github",
+        "pull request",
+        "code review",
+        "repository",
+        "unit tests",
+        "stack trace",
+        "refactor",
+        "bug",
+        "crash",
+        "api",
+        "endpoint",
+        "tests",
+        "release notes",
+        "version tag",
+        "changelog"
+      ],
+      "tools": [
+        "git",
+        "github"
+      ],
+      "defaultPlaybook": "software-change"
+    },
+    "interface-design": {
+      "keywords": [
+        "figma",
+        "mockup",
+        "wireframe",
+        "typography",
+        "palette",
+        "layout",
+        "accessibility",
+        "visual hierarchy"
+      ],
+      "tools": [
+        "figma",
+        "browser-preview"
+      ],
+      "defaultPlaybook": "interface-review"
+    },
+    "service-monitoring": {
+      "keywords": [
+        "uptime",
+        "monitoring",
+        "incident",
+        "service outage",
+        "rollback",
+        "logs",
+        "backup",
+        "deploy",
+        "on call"
+      ],
+      "tools": [
+        "status-dashboard",
+        "log-viewer"
+      ],
+      "defaultPlaybook": "service-operations"
+    },
+    "spreadsheets": {
+      "keywords": [
+        "spreadsheet",
+        "budget",
+        "ledger",
+        "expenses",
+        "invoice",
+        "cash flow",
+        "balance sheet",
+        "bank statement",
+        "receipts"
+      ],
+      "tools": [
+        "spreadsheet",
+        "calculator"
+      ],
+      "defaultPlaybook": "financial-review"
+    },
+    "document-review": {
+      "keywords": [
+        "contract",
+        "nda",
+        "agreement",
+        "legal clause",
+        "compliance",
+        "terms of service",
+        "jurisdiction"
+      ],
+      "tools": [
+        "document-reader"
+      ],
+      "defaultPlaybook": "contract-review"
+    },
+    "customer-records": {
+      "keywords": [
+        "crm",
+        "prospect",
+        "lead",
+        "sales pipeline",
+        "deal stage",
+        "account research",
+        "sales call"
+      ],
+      "tools": [
+        "crm",
+        "notes"
+      ],
+      "defaultPlaybook": "sales-preparation"
+    },
+    "campaign-content": {
+      "keywords": [
+        "campaign",
+        "brand",
+        "ad copy",
+        "newsletter",
+        "content calendar",
+        "landing page copy",
+        "seo"
+      ],
+      "tools": [
+        "analytics",
+        "content-editor"
+      ],
+      "defaultPlaybook": "campaign-draft"
+    },
+    "calendar-planning": {
+      "keywords": [
+        "calendar",
+        "appointment",
+        "reminder",
+        "itinerary",
+        "groceries",
+        "shopping list",
+        "dentist",
+        "weekend"
+      ],
+      "tools": [
+        "calendar",
+        "task-list"
+      ],
+      "defaultPlaybook": "personal-plan"
+    }
+  },
+  "tools": {
+    "crossref": {
+      "kind": "mcp",
+      "keywords": []
+    },
+    "web-search": {
+      "kind": "native",
+      "keywords": []
+    },
+    "git": {
+      "kind": "native",
+      "keywords": []
+    },
+    "github": {
+      "kind": "mcp",
+      "keywords": []
+    },
+    "figma": {
+      "kind": "mcp",
+      "keywords": []
+    },
+    "browser-preview": {
+      "kind": "native",
+      "keywords": []
+    },
+    "status-dashboard": {
+      "kind": "native",
+      "keywords": []
+    },
+    "log-viewer": {
+      "kind": "native",
+      "keywords": []
+    },
+    "spreadsheet": {
+      "kind": "mcp",
+      "keywords": []
+    },
+    "calculator": {
+      "kind": "native",
+      "keywords": []
+    },
+    "document-reader": {
+      "kind": "native",
+      "keywords": []
+    },
+    "crm": {
+      "kind": "mcp",
+      "keywords": []
+    },
+    "notes": {
+      "kind": "native",
+      "keywords": []
+    },
+    "analytics": {
+      "kind": "mcp",
+      "keywords": []
+    },
+    "content-editor": {
+      "kind": "native",
+      "keywords": []
+    },
+    "calendar": {
+      "kind": "mcp",
+      "keywords": []
+    },
+    "task-list": {
+      "kind": "native",
+      "keywords": []
+    }
+  },
+  "playbooks": {
+    "evidence-review": {
+      "domain": "source-discovery",
+      "keywords": [
+        "evidence",
+        "primary sources",
+        "academic papers"
+      ],
+      "steps": [
+        "Collect primary sources",
+        "Compare methods and publication dates",
+        "Summarise the evidence and gaps"
+      ],
+      "doneCheck": "Each material claim has a source or an explicit evidence gap."
+    },
+    "software-change": {
+      "domain": "version-control",
+      "keywords": [
+        "git",
+        "github",
+        "pull request"
+      ],
+      "steps": [
+        "Locate the affected entry point",
+        "Make and review the change",
+        "Run the relevant checks"
+      ],
+      "doneCheck": "The expected behaviour is verified through the normal entry point."
+    },
+    "interface-review": {
+      "domain": "interface-design",
+      "keywords": [
+        "figma",
+        "mockup",
+        "wireframe"
+      ],
+      "steps": [
+        "Check the hierarchy and interaction",
+        "Review the relevant screen sizes",
+        "Record the changes and results"
+      ],
+      "doneCheck": "The design is legible and usable at the target sizes."
+    },
+    "service-operations": {
+      "domain": "service-monitoring",
+      "keywords": [
+        "uptime",
+        "monitoring",
+        "incident"
+      ],
+      "steps": [
+        "Check health and recent changes",
+        "Identify impact and recovery options",
+        "Verify service health"
+      ],
+      "doneCheck": "The service state and the evidence behind it are recorded."
+    },
+    "financial-review": {
+      "domain": "spreadsheets",
+      "keywords": [
+        "spreadsheet",
+        "budget",
+        "ledger"
+      ],
+      "steps": [
+        "Collect source figures",
+        "Reconcile units and periods",
+        "Record discrepancies"
+      ],
+      "doneCheck": "Totals reconcile or differences are identified."
+    },
+    "contract-review": {
+      "domain": "document-review",
+      "keywords": [
+        "contract",
+        "nda",
+        "agreement"
+      ],
+      "steps": [
+        "Identify the applicable clauses",
+        "Summarise obligations and dates",
+        "List questions for review"
+      ],
+      "doneCheck": "All findings cite a clause or an official source."
+    },
+    "sales-preparation": {
+      "domain": "customer-records",
+      "keywords": [
+        "crm",
+        "prospect",
+        "lead"
+      ],
+      "steps": [
+        "Review the account and recent activity",
+        "Check the purpose of the conversation",
+        "Draft the next step"
+      ],
+      "doneCheck": "The draft reflects the account context."
+    },
+    "campaign-draft": {
+      "domain": "campaign-content",
+      "keywords": [
+        "campaign",
+        "brand",
+        "ad copy"
+      ],
+      "steps": [
+        "Define the audience and channel",
+        "Check source material for factual claims",
+        "Draft for review"
+      ],
+      "doneCheck": "The draft fits the channel and its claims are supported."
+    },
+    "personal-plan": {
+      "domain": "calendar-planning",
+      "keywords": [
+        "calendar",
+        "appointment",
+        "reminder"
+      ],
+      "steps": [
+        "Capture the date and constraints",
+        "Check for conflicts",
+        "Draft a plan"
+      ],
+      "doneCheck": "The plan reflects the requested timing and priorities."
+    },
+    "release-review": {
+      "domain": "version-control",
+      "keywords": [
+        "release notes",
+        "version tag",
+        "changelog"
+      ],
+      "steps": [
+        "Review the version and changes",
+        "Verify package contents",
+        "Prepare release notes"
+      ],
+      "doneCheck": "The version, package and notes agree."
+    },
+    "general-review": {
+      "domain": null,
+      "keywords": [],
+      "steps": [
+        "Identify the desired result",
+        "List what you know and what you need",
+        "Check the result against the request"
+      ],
+      "doneCheck": "The result addresses the request."
+    }
+  }
+}
