@@ -45,7 +45,9 @@ flowchart TD
 2. **Fallback.** A batch checks the local cache, deduplicates unresolved tasks and sends up to 12 at a time to the selected provider. Cached files store the department under a hashed request fingerprint. A provider can return an unresolved result.
 3. **Context.** A department adds its scope, review lens, suggested playbooks and skills. The nine directives are `/eng`, `/research`, `/design`, `/ops`, `/finance`, `/legal`, `/sales`, `/marketing` and `/personal`.
 
-The catalog matches full words, phrases and explicit tool names. It returns a ranked capability list, suggested native tools or MCP connector IDs, and a playbook. A work packet also includes the objective, context, recipe and a completion check. Tool IDs are suggestions for the host application to resolve against its installed connectors.
+4. **Scars.** Each work packet attaches up to four matching scars from the local scar ledger (`config/scars.jsonl` plus optional `data/scars.jsonl`) on Turn 1, ranked by department and task keywords with zero model calls. Recurring corrections in `data/corrections.jsonl` can graduate automatically into the scar ledger via `--promote-scars`.
+
+The catalog matches full words, phrases and explicit tool names. It returns a ranked capability list, suggested native tools or MCP connector IDs, and a playbook. A work packet also includes the objective, context, matching scars, recipe and a completion check. Tool IDs are suggestions for the host application to resolve against its installed connectors.
 
 ## CLI and JavaScript
 
@@ -54,11 +56,13 @@ npm start -- --classify "/design Review the wireframe"
 npm start -- --tool "Find primary sources for a literature review"
 npm start -- --pack "Review the GitHub pull request and run unit tests"
 printf '%s\n' '["/eng Check the build", "Tidy up the numbers and receipts"]' | npm start -- --batch
+npm start -- --promote-scars
+npm start -- --promote-scars --apply
 npm start -- --audit-coverage
 npm start -- --add-tool issue-board version-control --kind native --keyword "ticket tracker"
 ```
 
-Each mode prints JSON. `--audit-coverage` checks domain-to-tool references, unassigned tools and default playbooks. `--add-tool` writes to `data/tools/`. Edit `config/catalog.json` in a checkout to add a capability or playbook. Use `npm run benchmark` to measure both rules and routing on your machine, excluding process startup and catalog loading.
+Each mode prints JSON. `--promote-scars` previews recurring corrections from `data/corrections.jsonl` that qualify for graduation (merged entries or repeated keyword pairs), and `--apply` appends up to two deduplicated rules per run to `data/scars.jsonl`. `--audit-coverage` checks domain-to-tool references, unassigned tools and default playbooks. `--add-tool` writes to `data/tools/`. Edit `config/catalog.json` in a checkout to add a capability or playbook. Use `npm run benchmark` to measure both rules and routing on your machine, excluding process startup and catalog loading.
 
 ```js
 import { createRouter } from 'agent-intent-router'

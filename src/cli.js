@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util'
-import { createRouter, auditCatalog, loadCatalog, registerTool } from './index.js'
+import { createRouter, auditCatalog, loadCatalog, registerTool, promoteCorrectionsToScars } from './index.js'
 import { settings } from './settings.js'
 
 const help = `agent-intent-router [mode] [options] <request>
@@ -8,7 +8,9 @@ const help = `agent-intent-router [mode] [options] <request>
   --route, --tool       Find a capability, tools and a playbook (default)
   --classify            Classify one request
   --batch               Classify a JSON array from stdin
-  --pack                Build a work packet with both routes
+  --pack                Build a work packet with both routes and Turn-1 scars
+  --promote-scars       Preview recurring corrections ready to graduate to scars
+  --apply               With --promote-scars, append promoted scars to data/scars.jsonl
   --audit-coverage      Check for gaps in the tool catalog
   --add-tool ID DOMAIN  Register a local tool
   --kind mcp|native     Set the registered tool's kind (default: mcp)
@@ -27,6 +29,7 @@ async function main() {
     options: {
       route: { type: 'boolean' }, tool: { type: 'boolean' }, classify: { type: 'boolean' },
       batch: { type: 'boolean' }, pack: { type: 'boolean' }, help: { type: 'boolean' },
+      'promote-scars': { type: 'boolean' }, apply: { type: 'boolean' },
       'audit-coverage': { type: 'boolean' }, 'add-tool': { type: 'boolean' },
       kind: { type: 'string' }, keyword: { type: 'string', multiple: true },
       app: { type: 'string' }, channel: { type: 'string' }, title: { type: 'string' },
@@ -37,7 +40,7 @@ async function main() {
     process.stdout.write(help)
     return
   }
-  const modes = ['route', 'tool', 'classify', 'batch', 'pack', 'audit-coverage', 'add-tool']
+  const modes = ['route', 'tool', 'classify', 'batch', 'pack', 'promote-scars', 'audit-coverage', 'add-tool']
   const chosen = modes.filter(mode => values[mode])
   if (chosen.length > 1) throw new Error('Choose one mode')
   const mode = chosen[0] ?? 'route'
@@ -48,6 +51,9 @@ async function main() {
   if (mode === 'add-tool') {
     if (positionals.length !== 2) throw new Error('Expected --add-tool ID DOMAIN')
     result = await registerTool(...positionals, { dataDir, kind: values.kind, keywords: values.keyword })
+  } else if (mode === 'promote-scars') {
+    if (positionals.length) throw new Error('Scar promotion takes no request text')
+    result = promoteCorrectionsToScars({ dataDir, apply: Boolean(values.apply) })
   } else if (mode === 'audit-coverage') {
     if (positionals.length) throw new Error('The audit takes no request text')
     result = auditCatalog(loadCatalog(dataDir))

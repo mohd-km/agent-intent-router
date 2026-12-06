@@ -15,7 +15,7 @@ try {
     'Tidy up the numbers and receipts'
   ]
   for (const request of requests) {
-    const { classification, route, recipe, doneCheck } = await router.buildWorkPacket(request)
+    const { classification, route, scars, recipe, doneCheck } = await router.buildWorkPacket(request)
     const tools = route.tools.map(({ id, kind }) => id + ' (' + kind + ')').join(', ')
     console.log('> ' + request)
     console.log('  Department   /' + classification.department + '  [' + classification.source + ']')
@@ -23,6 +23,7 @@ try {
     console.log('  Capability   ' + (route.capability ?? 'general'))
     console.log('  Tools        ' + (tools || 'none suggested'))
     console.log('  Playbook     ' + route.intent)
+    console.log('  Scars        ' + scars.map(s => s.id).join(', ') + (scars[0] ? ' (' + scars[0].rule + ')' : ''))
     console.log('  First step   ' + recipe[0])
     console.log('  Done when    ' + doneCheck + '\n')
   }

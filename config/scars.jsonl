@@ -1,0 +1,6 @@
+{"id":"scar-001","date":"2026-12-05","domain":"all","class":"false_green","rule":"Never report done, fixed, sent, or live without destination readback (file check, passing test, or live response check).","source":"owner"}
+{"id":"scar-002","date":"2026-12-05","domain":"eng","class":"destructive_shell","rule":"Never run blanket process kills or push directly to main or master; stop exact process IDs and merge through a pull request.","source":"owner"}
+{"id":"scar-003","date":"2026-12-06","domain":"eng","class":"shallow_verify","rule":"Never treat HTTP 200 or a running process status alone as proof; inspect the live payload, freshness timestamp, or log output.","source":"owner"}
+{"id":"scar-004","date":"2026-12-05","domain":"ops","class":"timezone_drift","rule":"Convert timestamps explicitly between server UTC and local user timezone before scheduling or reporting reminders.","source":"owner"}
+{"id":"scar-005","date":"2026-12-05","domain":"all","class":"token_waste","rule":"Use zero-token local scripts and APIs for reads and copies instead of multi-turn agent loops; batch repetitive actions into one script.","source":"owner"}
+{"id":"scar-006","date":"2026-12-05","domain":"sales","class":"browser_loop","rule":"Check known login-gated or blocked portal rules before launching a browser automation session.","source":"owner"}
