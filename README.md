@@ -1,6 +1,6 @@
 # Agent Intent Router
 
-Give the router a task in plain English. It can classify the department, suggest tools and a playbook, or return a work packet with both results. The tool and playbook lookup runs locally and makes no model calls.
+Give the router a task in plain English. It can pick a lead department, flag a second department for a handoff, and return a work packet with suggested tools, a playbook and quality checks. Short text tasks can skip model-based classification and tool suggestions.
 
 I adapted this open-source edition from the private Digital Brain system I use daily. This package runs on one computer with its own catalog and cache. It ships without the private accounts, integrations and personal records from my setup.
 
@@ -29,21 +29,29 @@ The demo uses a temporary cache and works offline. Setup writes a local `.env` a
 flowchart TD
     A["Task text and optional app, channel and title"] --> B["Layer 1 · Directive and signal scoring"]
     B -->|Clear match| E["Layer 3 · Department context pack"]
-    B -->|Ambiguous| C["Layer 2 · Local JSON cache"]
+    B -->|Bounded text task| S["Fast · return the text for a direct response"]
+    B -->|Other unresolved requests| C["Layer 2 · Local JSON cache"]
     C -->|Cache hit| E
     C -->|Cache miss| D["Asynchronous batch · optional model or offline mock"]
     D -->|Valid department| E
     D -->|Unresolved| G["General context"]
-    A --> F["Deterministic capability, tool and playbook lookup"]
+    B -->|Tool or playbook lookup| F["Deterministic capability, tool and playbook lookup"]
     E -->|Suggested playbook| F
+    S --> H
     E --> H["Structured work packet"]
     G --> H
     F --> H
 ```
 
-1. **Rules.** A directive such as `/eng` or `research:` wins. Otherwise strong signals, distinct weak signals and app or channel priors are scored. A close result goes to fallback.
-2. **Fallback.** A batch checks the local cache, deduplicates unresolved tasks and sends up to 12 at a time to the selected provider. Cached files store the department under a hashed request fingerprint. A provider can return an unresolved result.
-3. **Context.** A department adds its scope, review lens, suggested playbooks and skills. The nine directives are `/eng`, `/research`, `/design`, `/ops`, `/finance`, `/legal`, `/sales`, `/marketing` and `/personal`.
+1. **Rules.** The router strips leading wrappers such as `Request:` or a `[Task handoff]` header ending at `Brief:`. It honors a directive such as `/eng` or `research:`. Otherwise it scores request signals, app and channel hints, and local feedback. A clear match can include a second department with strong evidence. For a close pair linked by words such as “for” or “about”, the earlier department leads and the later one supports it. A close pair joined by “and” stays unresolved when neither side has a clear lead.
+2. **Fallback.** An unresolved request can use the local cache or the selected provider. The router deduplicates requests and sends up to 12 at a time. Cached files store the department under a hashed request fingerprint. A provider can return an unresolved result.
+3. **Context.** Each department contributes a standing brief and a `quality_policy` alongside its scope, lens, playbooks and skills. The policy lists what to verify and which actions require approval. The host checks these gates before taking action. The nine directives are `/eng`, `/research`, `/design`, `/ops`, `/finance`, `/legal`, `/sales`, `/marketing` and `/personal`.
+
+### Fast requests and handoffs
+
+A request such as `Summarize this: [pasted text]` gets `tier: "fast"` and `simple_llm_only: true`. The classifier skips its fallback provider and the work packet has no suggested tools. The host can answer directly without starting an agent. The router returns routing information, and the host produces the answer. Transforms are limited to 2,400 characters and 20 list items. Supplied attachments, external data, code changes and dependent actions can require the Think path.
+
+`department` and `primary` carry the same lead department tag. `secondary_function` holds the optional second tag, and `secondaryContextPack` carries its standing brief, checks and approval requirements. For example, “Review the NDA for cash flow projections” leads with Legal and adds Finance. Both packs are available in `packet.classification`.
 
 4. **Scars.** Each work packet attaches up to four matching scars from the local scar ledger (`config/scars.jsonl` plus optional `data/scars.jsonl`) on Turn 1, ranked by department and task keywords with zero model calls. Recurring corrections in `data/corrections.jsonl` can graduate automatically into the scar ledger via `--promote-scars`.
 
@@ -54,7 +62,10 @@ The catalog matches full words, phrases and explicit tool names. It returns a ra
 ```sh
 npm start -- --classify "/design Review the wireframe"
 npm start -- --tool "Find primary sources for a literature review"
-npm start -- --pack "Review the GitHub pull request and run unit tests"
+npm start -- --pack "Review the NDA for cash flow projections"
+npm start -- --pack "Summarize this: The library closes at noon on Friday."
+npm start -- --record-feedback finance "Handle volunteer stipends and reimbursements"
+npm start -- --score-feedback "Review stipends and reimbursements"
 printf '%s\n' '["/eng Check the build", "Tidy up the numbers and receipts"]' | npm start -- --batch
 npm start -- --promote-scars
 npm start -- --promote-scars --apply
@@ -75,7 +86,13 @@ const packet = await router.buildWorkPacket({
 })
 ```
 
-The router loads its catalog when created. Create a new instance after changing the local catalog. `classifyBatch(items)` accepts strings and objects with `text`, `title`, `app` and `channel`.
+The router loads its catalog when created. Create a new instance after changing the local catalog. `classifyBatch(items)` accepts strings and objects with `text`, `title`, `app`, `channel`, `context` and `attachments`. The last two signal that a request depends on supplied material. The fallback receives only the cleaned request, title, app, channel and candidate tags.
+
+## Teaching the router
+
+Call `await router.recordFeedback(text, department)` on a corrected route. Use `await router.scoreFeedback(text)` to see the score boosts for a similar request. Consistent corrections add up to three points per department. An explicit department directive still takes precedence. The pure `classifyRules(item)` export runs without a feedback store.
+
+Corrections stay in `data/feedback/` by default. Each file stores the corrected tag and up to 24 normalized terms from the cleaned request, indexed by a request hash. A repeat correction for the same normalized request replaces its earlier entry. Treat the stored terms as local data and use synthetic text in shared examples.
 
 ## Fallback options
 
@@ -87,7 +104,7 @@ The router loads its catalog when created. Create a new instance after changing 
 | `ollama` | Start Ollama and set `ROUTER_MODEL` to an installed model. The default endpoint is local. |
 | `api` | Set `ROUTER_BASE_URL` to an OpenAI-compatible base URL, usually ending in `/v1`, and set `ROUTER_MODEL`. Supply `ROUTER_API_KEY` if needed. |
 
-A selected hosted provider receives only unresolved tasks and their classification metadata. For an entirely offline workflow use `mock`, `rules` or a local Ollama endpoint. Local cache and config files are ignored by Git.
+A selected hosted provider receives only unresolved tasks eligible for fallback and their classification metadata. For an entirely offline workflow use `mock`, `rules` or a local Ollama endpoint. Local cache and config files are ignored by Git.
 
 ## Related projects
 

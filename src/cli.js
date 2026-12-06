@@ -11,6 +11,8 @@ const help = `agent-intent-router [mode] [options] <request>
   --pack                Build a work packet with both routes and Turn-1 scars
   --promote-scars       Preview recurring corrections ready to graduate to scars
   --apply               With --promote-scars, append promoted scars to data/scars.jsonl
+  --record-feedback TAG Save a department correction for the request
+  --score-feedback      Show local score boosts for the request
   --audit-coverage      Check for gaps in the tool catalog
   --add-tool ID DOMAIN  Register a local tool
   --kind mcp|native     Set the registered tool's kind (default: mcp)
@@ -30,6 +32,7 @@ async function main() {
       route: { type: 'boolean' }, tool: { type: 'boolean' }, classify: { type: 'boolean' },
       batch: { type: 'boolean' }, pack: { type: 'boolean' }, help: { type: 'boolean' },
       'promote-scars': { type: 'boolean' }, apply: { type: 'boolean' },
+      'record-feedback': { type: 'string' }, 'score-feedback': { type: 'boolean' },
       'audit-coverage': { type: 'boolean' }, 'add-tool': { type: 'boolean' },
       kind: { type: 'string' }, keyword: { type: 'string', multiple: true },
       app: { type: 'string' }, channel: { type: 'string' }, title: { type: 'string' },
@@ -40,7 +43,7 @@ async function main() {
     process.stdout.write(help)
     return
   }
-  const modes = ['route', 'tool', 'classify', 'batch', 'pack', 'promote-scars', 'audit-coverage', 'add-tool']
+  const modes = ['route', 'tool', 'classify', 'batch', 'pack', 'promote-scars', 'audit-coverage', 'add-tool', 'record-feedback', 'score-feedback']
   const chosen = modes.filter(mode => values[mode])
   if (chosen.length > 1) throw new Error('Choose one mode')
   const mode = chosen[0] ?? 'route'
@@ -78,6 +81,8 @@ async function main() {
       const item = { text, app: values.app, channel: values.channel, title: values.title }
       if (mode === 'classify') result = await router.classify(item)
       else if (mode === 'pack') result = await router.buildWorkPacket(item)
+      else if (mode === 'record-feedback') result = await router.recordFeedback(text, values[mode])
+      else if (mode === 'score-feedback') result = await router.scoreFeedback(text)
       else result = router.routeIntent(text)
     }
   }

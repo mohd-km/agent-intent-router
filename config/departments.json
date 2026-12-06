@@ -24,7 +24,17 @@
       "skills": [
         "tests",
         "version control"
-      ]
+      ],
+      "standing_brief": "Maintain software people can run and verify.",
+      "quality_policy": {
+        "verify": [
+          "Run tests for the changed path.",
+          "Exercise the normal entry point."
+        ],
+        "approval_required_for": [
+          "deployment"
+        ]
+      }
     },
     "signals": {
       "strong": [
@@ -65,7 +75,17 @@
       "skills": [
         "source search",
         "citations"
-      ]
+      ],
+      "standing_brief": "Turn a question into an evidence-backed answer.",
+      "quality_policy": {
+        "verify": [
+          "Link to primary sources.",
+          "Mark claims that the sources leave unresolved."
+        ],
+        "approval_required_for": [
+          "outreach"
+        ]
+      }
     },
     "signals": {
       "strong": [
@@ -110,7 +130,17 @@
       "skills": [
         "mockups",
         "accessibility"
-      ]
+      ],
+      "standing_brief": "Make interfaces clear and usable at their intended sizes.",
+      "quality_policy": {
+        "verify": [
+          "Check keyboard access.",
+          "Inspect the rendered interface at narrow and wide widths."
+        ],
+        "approval_required_for": [
+          "publication"
+        ]
+      }
     },
     "signals": {
       "strong": [
@@ -156,7 +186,18 @@
       "skills": [
         "monitoring",
         "deployment"
-      ]
+      ],
+      "standing_brief": "Keep services reliable and recoverable.",
+      "quality_policy": {
+        "verify": [
+          "Record service health before and after the change.",
+          "Identify the rollback path."
+        ],
+        "approval_required_for": [
+          "deployment",
+          "destructive change"
+        ]
+      }
     },
     "signals": {
       "strong": [
@@ -201,7 +242,18 @@
       "skills": [
         "spreadsheet",
         "accounting"
-      ]
+      ],
+      "standing_brief": "Keep financial calculations traceable to their source figures.",
+      "quality_policy": {
+        "verify": [
+          "Reconcile totals to source records.",
+          "State currency and reporting period."
+        ],
+        "approval_required_for": [
+          "payment",
+          "filing"
+        ]
+      }
     },
     "signals": {
       "strong": [
@@ -245,7 +297,18 @@
       "skills": [
         "document review",
         "official sources"
-      ]
+      ],
+      "standing_brief": "Summarize what an agreement requires and what still needs review.",
+      "quality_policy": {
+        "verify": [
+          "Quote the relevant clauses.",
+          "Identify jurisdiction and open questions."
+        ],
+        "approval_required_for": [
+          "signature",
+          "filing"
+        ]
+      }
     },
     "signals": {
       "strong": [
@@ -289,7 +352,17 @@
       "skills": [
         "CRM",
         "account research"
-      ]
+      ],
+      "standing_brief": "Prepare account-specific sales work with a clear next step.",
+      "quality_policy": {
+        "verify": [
+          "Verify account details.",
+          "Record the intended audience and next step."
+        ],
+        "approval_required_for": [
+          "outreach"
+        ]
+      }
     },
     "signals": {
       "strong": [
@@ -333,7 +406,18 @@
       "skills": [
         "content review",
         "analytics"
-      ]
+      ],
+      "standing_brief": "Prepare copy that readers can understand and check.",
+      "quality_policy": {
+        "verify": [
+          "Identify the audience.",
+          "Verify factual claims before publication."
+        ],
+        "approval_required_for": [
+          "publication",
+          "paid spend"
+        ]
+      }
     },
     "signals": {
       "strong": [
@@ -377,7 +461,18 @@
       "skills": [
         "calendar",
         "task list"
-      ]
+      ],
+      "standing_brief": "Turn everyday requests into practical plans.",
+      "quality_policy": {
+        "verify": [
+          "Confirm the intended date and time zone.",
+          "Verify the saved details after changes."
+        ],
+        "approval_required_for": [
+          "booking",
+          "payment"
+        ]
+      }
     },
     "signals": {
       "strong": [
