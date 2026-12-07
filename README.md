@@ -53,7 +53,7 @@ A request such as `Summarize this: [pasted text]` gets `tier: "fast"` and `simpl
 
 `department` and `primary` carry the same lead department tag. `secondary_function` holds the optional second tag, and `secondaryContextPack` carries its standing brief, checks and approval requirements. For example, “Review the NDA for cash flow projections” leads with Legal and adds Finance. Both packs are available in `packet.classification`.
 
-4. **Scars.** Each work packet attaches up to four matching scars from the local scar ledger (`config/scars.jsonl` plus optional `data/scars.jsonl`) on Turn 1, ranked by department and task keywords with zero model calls. Recurring corrections in `data/corrections.jsonl` can graduate automatically into the scar ledger via `--promote-scars`.
+4. **Scars and executable vetoes.** Each work packet attaches up to four deduplicated matching scars from the local scar ledger (`config/scars.jsonl` plus optional `data/scars.jsonl`) on Turn 1, ranked by department and task keywords with zero model calls. Scars carrying a `veto_regex` compile into executable safety vetoes (`compileScarVetoes`, `checkScarVetoes`, `--check-veto`) so learned corrections block matching commands deterministically. Recurring corrections in `data/corrections.jsonl` can graduate automatically into the scar ledger via `--promote-scars`. Inline context packs (`formatContextPack`) stay bounded at 4,096 characters with active scars injected once and never duplicated across hops. Canonical `app` context takes precedence over conflicting legacy `functionTag` / `functionTags` hints.
 
 The catalog matches full words, phrases and explicit tool names. It returns a ranked capability list, suggested native tools or MCP connector IDs, and a playbook. A work packet also includes the objective, context, matching scars, recipe and a completion check. Tool IDs are suggestions for the host application to resolve against its installed connectors.
 
@@ -69,6 +69,7 @@ npm start -- --score-feedback "Review stipends and reimbursements"
 printf '%s\n' '["/eng Check the build", "Tidy up the numbers and receipts"]' | npm start -- --batch
 npm start -- --promote-scars
 npm start -- --promote-scars --apply
+npm start -- --check-veto "git status"
 npm start -- --audit-coverage
 npm start -- --add-tool issue-board version-control --kind native --keyword "ticket tracker"
 ```

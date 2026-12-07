@@ -2,7 +2,34 @@ import { resolve } from 'node:path'
 import { classifyRules, createClassifier, requestText } from './classifier.js'
 import { addTool, auditCatalog, createIntentRouter, loadCatalog } from './catalog.js'
 import { createProvider } from './providers.js'
-import { loadScars, matchScars, promoteCorrectionsToScars } from './scars.js'
+import { checkScarVetoes, compileScarVetoes, deduplicateScars, loadScars, matchScars, promoteCorrectionsToScars } from './scars.js'
+
+export const MAX_INLINE_PACK_CHARS = 4096
+
+export function formatContextPack(packet, { maxChars = MAX_INLINE_PACK_CHARS, existingText = '' } = {}) {
+  const dept = packet?.classification?.department || 'general'
+  const marker = `[CONTEXT-PACK:${dept}]`
+  if (typeof existingText === 'string' && existingText.includes(marker)) {
+    return { text: '', skipped: true, reason: 'already injected', marker }
+  }
+  const lines = [marker]
+  if (packet?.facts?.scope) lines.push(`Scope: ${packet.facts.scope}`)
+  if (packet?.facts?.lens) lines.push(`Lens: ${packet.facts.lens}`)
+  if (Array.isArray(packet?.scars) && packet.scars.length > 0) {
+    lines.push('Active scars:')
+    for (const scar of packet.scars) {
+      lines.push(`- [${scar.id}] ${scar.rule}`)
+    }
+  }
+  if (Array.isArray(packet?.recipe) && packet.recipe.length > 0) {
+    lines.push(`Recipe: ${packet.recipe.join(' -> ')}`)
+  }
+  if (packet?.doneCheck) lines.push(`Done check: ${packet.doneCheck}`)
+  const cap = Number.isFinite(maxChars) && maxChars > 0 ? maxChars : MAX_INLINE_PACK_CHARS
+  const raw = lines.join('\n')
+  const text = raw.length > cap ? `${raw.slice(0, Math.max(0, cap - 15)).trimEnd()}\n[trimmed]` : raw
+  return { text, skipped: false, truncated: raw.length > cap, marker }
+}
 
 export {
   classifyRules,
@@ -11,6 +38,9 @@ export {
   loadCatalog,
   auditCatalog,
   loadScars,
+  deduplicateScars,
+  compileScarVetoes,
+  checkScarVetoes,
   matchScars,
   promoteCorrectionsToScars
 }
