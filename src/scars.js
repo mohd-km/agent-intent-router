@@ -45,12 +45,65 @@ function readJsonl(filePath) {
   return rows
 }
 
+export function deduplicateScars(rows = []) {
+  const seen = new Map()
+  for (const row of rows) {
+    if (!row || typeof row !== 'object') continue
+    const rule = String(row.rule || '').trim()
+    if (!rule) continue
+    const key = rule.toLowerCase().slice(0, 64)
+    const existing = seen.get(key)
+    if (!existing) {
+      seen.set(key, { ...row })
+    } else if (!existing.veto_regex && row.veto_regex) {
+      seen.set(key, { ...existing, veto_regex: row.veto_regex })
+    }
+  }
+  return [...seen.values()]
+}
+
 export function loadScars(dataDir = 'data', { includeBundled = true, scarsPath } = {}) {
   const combined = []
   if (includeBundled) combined.push(...readJsonl(BUNDLED_SCARS))
   const localPath = scarsPath ? resolve(scarsPath) : join(resolve(dataDir), 'scars.jsonl')
   if (localPath !== BUNDLED_SCARS) combined.push(...readJsonl(localPath))
-  return combined
+  return deduplicateScars(combined)
+}
+
+export function compileScarVetoes(scars = []) {
+  const vetoes = []
+  for (const row of deduplicateScars(scars)) {
+    const raw = typeof row?.veto_regex === 'string' ? row.veto_regex.trim() : ''
+    if (!raw) continue
+    try {
+      vetoes.push({
+        id: String(row.id || 'scar'),
+        domain: normalizeDomain(row.domain || 'all'),
+        rule: String(row.rule || '').trim(),
+        source: raw,
+        pattern: new RegExp(raw, 'i')
+      })
+    } catch {
+      // Skip malformed regex entries so one bad scar never breaks routing.
+    }
+  }
+  return vetoes
+}
+
+export function checkScarVetoes(target, { dataDir = 'data', scars, scarsPath } = {}) {
+  const text = String(target || '').trim()
+  if (!text) return { allowed: true, matched: null }
+  const list = Array.isArray(scars) ? scars : loadScars(dataDir, { scarsPath })
+  const vetoes = compileScarVetoes(list)
+  for (const veto of vetoes) {
+    if (veto.pattern.test(text)) {
+      return {
+        allowed: false,
+        matched: { id: veto.id, domain: veto.domain, rule: veto.rule, veto_regex: veto.source }
+      }
+    }
+  }
+  return { allowed: true, matched: null }
 }
 
 export function matchScars(task = '', department = '', { dataDir = 'data', scars, limit = 4, scarsPath } = {}) {
@@ -79,7 +132,8 @@ export function matchScars(task = '', department = '', { dataDir = 'data', scars
           id: String(row.id || `scar-${String(index + 1).padStart(3, '0')}`),
           domain: dom,
           class: String(row.class || 'general'),
-          rule
+          rule,
+          ...(typeof row.veto_regex === 'string' && row.veto_regex.trim() ? { veto_regex: row.veto_regex.trim() } : {})
         }
       })
     }

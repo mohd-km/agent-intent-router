@@ -62,13 +62,21 @@ function classify(item, scoreFeedback = () => ({})) {
   const signalText = [item?.title, task].filter(Boolean).join(' ').normalize('NFKC').slice(0, 4000)
   const app = String(item?.app ?? '').trim().toLowerCase()
   const channel = String(item?.channel ?? '').trim().toLowerCase()
-  if (!signalText && !explicit) return result(null, 'unresolved', request, plan)
+  const canonicalAppTag = app ? (aliases.get(app) ?? profiles.find(p => p.priors.apps.includes(app))?.tag ?? null) : null
+  const legacyTags = (Array.isArray(item?.functionTags) ? item.functionTags : (item?.functionTag ? [item.functionTag] : []))
+    .map(tag => aliases.get(String(tag || '').trim().toLowerCase()))
+    .filter(Boolean)
+  if (!signalText && !explicit && !canonicalAppTag) return result(null, 'unresolved', request, plan)
   const boosts = explicit || plan.simple_llm_only ? {} : scoreFeedback(task)
   const scores = profiles.map(profile => {
     const strong = profile.strong.filter(pattern => pattern.test(signalText)).length
     const weak = new Set(profile.weak.flatMap(pattern =>
       Array.from(signalText.matchAll(pattern), match => match[0].toLowerCase()))).size
-    const prior = profile.priors.apps.includes(app) || profile.priors.channels.includes(channel) ? 2 : 0
+    const appPrior = profile.priors.apps.includes(app) || canonicalAppTag === profile.tag ? 2 : 0
+    const channelPrior = profile.priors.channels.includes(channel) ? 2 : 0
+    // Canonical app context takes precedence over conflicting legacy function tags.
+    const legacyPrior = !canonicalAppTag && legacyTags.includes(profile.tag) ? 2 : 0
+    const prior = Math.min(appPrior || channelPrior || legacyPrior, 2)
     const evidence = (strong ? Math.min(strong + 2, 5) : 0) + Math.min(weak, 3)
     const signal = profile.strong.map(pattern => pattern.exec(task)).filter(Boolean)
       .sort((a, b) => a.index - b.index)[0]
