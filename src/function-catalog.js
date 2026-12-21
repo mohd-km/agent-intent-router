@@ -27,6 +27,10 @@ export function createFunctionScope(catalog) {
     for (const alias of [id, ...(entry.aliases ?? [])]) register(alias, { function: id })
   }
   for (const [alias, target] of Object.entries(catalog.legacy ?? {})) register(alias, target)
+  const defaultFunction = catalog.defaultFunction ?? (functions.has('personal') ? 'personal' : null)
+  if (defaultFunction !== null && !functions.has(defaultFunction)) {
+    throw new Error('Unknown defaultFunction: ' + defaultFunction)
+  }
   const legacyDirectives = new Set(Object.entries(legacy).flatMap(([id, row]) => [id, ...row.aliases]))
   const projects = new Map(Object.entries(catalog.projects ?? {}))
   for (const [id, project] of projects) {
@@ -56,7 +60,7 @@ export function createFunctionScope(catalog) {
       const inferred = lookup(classification.department)
       const selected = explicit ?? (project && { function: project.function }) ??
         (matches[0] && matches[0].score !== matches[1]?.score ? { function: matches[0].id } : undefined) ??
-        inferred ?? tagged ?? lookup('personal')
+        inferred ?? tagged ?? (defaultFunction ? { function: defaultFunction } : undefined)
       const fn = selected?.function ?? null
       if (project && fn !== project.function) throw new Error('Project does not belong to function ' + fn)
       const sub = item.sub_function ?? selected?.sub_function ?? null

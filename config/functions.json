@@ -1,4 +1,5 @@
 {
+  "defaultFunction": "personal",
   "functions": {
     "build": { "aliases": ["engineering"], "keywords": ["engineering", "deploy", "software"], "pack": { "scope": "Software and infrastructure delivery" } },
     "research": { "keywords": ["research", "literature review"], "pack": { "scope": "Research and evidence review" } },

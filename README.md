@@ -120,7 +120,7 @@ A selected hosted provider receives only unresolved tasks eligible for fallback 
 
 ## Functions and context packs
 
-`config/functions.json` is the canonical example for **build**, **research**, **network**, **operations**, **health** and **personal**. Copy it to `<data-dir>/functions.json` to edit function aliases, keyword matches, legacy mappings and project packs without editing the package. JavaScript hosts can pass the same object as `createRouter({ functionCatalog })`. The classifier adds `function`, `sub_function` and `project` to its response and preserves `department` for existing consumers.
+`config/functions.json` is the canonical example for **build**, **research**, **network**, **operations**, **health** and **personal**. Copy it to `<data-dir>/functions.json` to edit function aliases, keyword matches, legacy mappings and project packs without editing the package. Set `defaultFunction` to a configured function ID to handle otherwise unclassified requests. JavaScript hosts can pass the same object as `createRouter({ functionCatalog })`. The classifier adds `function`, `sub_function` and `project` to its response and preserves `department` for existing consumers.
 
 ```sh
 agent-intent-router --pack --function operations --sub-function finance --project monthly-close "Review this month's categories"
