@@ -20,6 +20,9 @@ const help = `agent-intent-router [mode] [options] <request>
   --keyword WORD        Add a keyword or phrase (repeatable)
   --app NAME            Supply an app prior
   --channel NAME        Supply a channel prior
+  --function ID         Select a function or legacy alias
+  --sub-function ID     Select a sub-function
+  --project ID          Attach a project slug
   --title TEXT          Supply a task title
   --provider NAME       Override ROUTER_PROVIDER for classification
   --data-dir PATH       Override the local data directory
@@ -38,6 +41,7 @@ async function main() {
       'audit-coverage': { type: 'boolean' }, 'add-tool': { type: 'boolean' },
       kind: { type: 'string' }, keyword: { type: 'string', multiple: true },
       app: { type: 'string' }, channel: { type: 'string' }, title: { type: 'string' },
+      function: { type: 'string' }, 'sub-function': { type: 'string' }, project: { type: 'string' },
       provider: { type: 'string' }, 'data-dir': { type: 'string' }
     }
   })
@@ -84,12 +88,13 @@ async function main() {
       result = await router.classifyBatch(items)
     } else {
       if (!text.trim()) throw new Error('Supply request text or use --help')
-      const item = { text, app: values.app, channel: values.channel, title: values.title }
+      const item = { text, app: values.app, channel: values.channel, title: values.title, function: values.function,
+        sub_function: values['sub-function'], project: values.project }
       if (mode === 'classify') result = await router.classify(item)
       else if (mode === 'pack') result = await router.buildWorkPacket(item)
       else if (mode === 'record-feedback') result = await router.recordFeedback(text, values[mode])
       else if (mode === 'score-feedback') result = await router.scoreFeedback(text)
-      else result = router.routeIntent(text)
+      else result = router.routeIntent(text, item)
     }
   }
   console.log(JSON.stringify(result, null, 2))

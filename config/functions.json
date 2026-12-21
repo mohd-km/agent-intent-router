@@ -1,0 +1,20 @@
+{
+  "functions": {
+    "build": { "aliases": ["engineering"], "keywords": ["engineering", "deploy", "software"], "pack": { "scope": "Software and infrastructure delivery" } },
+    "research": { "keywords": ["research", "literature review"], "pack": { "scope": "Research and evidence review" } },
+    "network": { "aliases": ["people", "outreach"], "keywords": ["warm intro", "networking", "people network"], "pack": { "scope": "Relationships and outreach" } },
+    "operations": { "keywords": ["operations", "operations incident"], "pack": { "scope": "Operations and administration" } },
+    "health": { "keywords": ["medical appointment", "physiotherapy", "health checkup"], "pack": { "scope": "Health planning and tracking" } },
+    "personal": { "aliases": ["general"], "keywords": ["personal", "personal planning"], "pack": { "scope": "Personal planning and tasks" } }
+  },
+  "legacy": {
+    "eng": { "function": "build", "sub_function": "engineering" },
+    "design": { "function": "build", "sub_function": "design" },
+    "ops": { "function": "operations" },
+    "finance": { "function": "operations", "sub_function": "finance" },
+    "legal": { "function": "operations", "sub_function": "legal" },
+    "sales": { "function": "network", "sub_function": "sales" },
+    "marketing": { "function": "network", "sub_function": "marketing" }
+  },
+  "projects": {}
+}
