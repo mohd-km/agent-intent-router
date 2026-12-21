@@ -1,3 +1,5 @@
+import { createFunctionScope, loadFunctionCatalog } from './function-catalog.js'
+export { loadFunctionCatalog }
 import { resolve } from 'node:path'
 import { classifyRules, createClassifier, requestText } from './classifier.js'
 import { addTool, auditCatalog, createIntentRouter, loadCatalog } from './catalog.js'
@@ -7,8 +9,8 @@ import { checkScarVetoes, compileScarVetoes, deduplicateScars, loadScars, matchS
 export const MAX_INLINE_PACK_CHARS = 4096
 
 export function formatContextPack(packet, { maxChars = MAX_INLINE_PACK_CHARS, existingText = '' } = {}) {
-  const dept = packet?.classification?.department || 'general'
-  const marker = `[CONTEXT-PACK:${dept}]`
+  const scope = packet?.classification?.contextScope ?? packet?.classification?.department ?? 'general'
+  const marker = `[CONTEXT-PACK:${scope}]`
   if (typeof existingText === 'string' && existingText.includes(marker)) {
     return { text: '', skipped: true, reason: 'already injected', marker }
   }
@@ -46,19 +48,30 @@ export {
 }
 
 export function createRouter({
-  dataDir = 'data', catalog, provider = 'mock', providerOptions, onError, scars
+  dataDir = 'data', catalog, provider = 'mock', providerOptions, onError, scars, functionCatalog
 } = {}) {
   const directory = resolve(dataDir)
   const activeCatalog = catalog ?? loadCatalog(directory)
   const lookupIntent = createIntentRouter(activeCatalog)
+  const scope = createFunctionScope(functionCatalog ?? loadFunctionCatalog(directory))
   const classifier = createClassifier({
     provider: typeof provider === 'string' ? createProvider(provider, providerOptions) : provider,
     dataDir: directory,
     onError
   })
 
+  async function classifyBatch(items) {
+    const scoped = items.map(scope.parse)
+    const legacy = await classifier.classifyBatch(scoped.map(row => row.legacyItem))
+    return legacy.map((row, index) => scope.select(scoped[index], row))
+  }
+
+  async function classify(item) {
+    return (await classifyBatch([item]))[0]
+  }
+
   async function buildWorkPacket(item) {
-    const classification = await classifier.classify(item)
+    const classification = await classify(item)
     const pack = classification.contextPack
     const route = lookupIntent(classification.simple_llm_only ? '' : classification.text, { preferredPlaybooks: pack?.playbooks })
     const matchedScars = matchScars(classification.text, classification.department, {
@@ -70,6 +83,9 @@ export function createRouter({
       request: typeof item === 'string' ? item : item.text,
       objective: classification.text,
       classification,
+      function: classification.function,
+      sub_function: classification.sub_function,
+      project: classification.project,
       tier: classification.tier,
       simple_llm_only: classification.simple_llm_only,
       route,
@@ -83,9 +99,14 @@ export function createRouter({
 
   return {
     ...classifier,
-    routeIntent(text, options) {
+    classify,
+    classifyBatch,
+    routeIntent(text, options = {}) {
       if (typeof text !== 'string') throw new TypeError('Expected request text')
-      return lookupIntent(requestText(text), options)
+      const scoped = scope.parse({ ...options, text })
+      const classification = scope.select(scoped, classifyRules(scoped.legacyItem))
+      return { ...lookupIntent(requestText(scoped.legacyItem.text), options),
+        function: classification.function, sub_function: classification.sub_function, project: classification.project }
     },
     buildWorkPacket,
     matchScars: (text, department, options = {}) => matchScars(text, department, { dataDir: directory, scars, ...options }),

@@ -45,7 +45,7 @@ flowchart TD
 
 1. **Rules.** The router strips leading wrappers such as `Request:` or a `[Task handoff]` header ending at `Brief:`. It honors a directive such as `/eng` or `research:`. Otherwise it scores request signals, app and channel hints, and local feedback. A clear match can include a second department with strong evidence. For a close pair linked by words such as “for” or “about”, the earlier department leads and the later one supports it. A close pair joined by “and” stays unresolved when neither side has a clear lead.
 2. **Fallback.** An unresolved request can use the local cache or the selected provider. The router deduplicates requests and sends up to 12 at a time. Cached files store the department under a hashed request fingerprint. A provider can return an unresolved result.
-3. **Context.** Each department contributes a standing brief and a `quality_policy` alongside its scope, lens, playbooks and skills. The policy lists what to verify and which actions require approval. The host checks these gates before taking action. The nine directives are `/eng`, `/research`, `/design`, `/ops`, `/finance`, `/legal`, `/sales`, `/marketing` and `/personal`.
+3. **Context.** Each department contributes a standing brief and a `quality_policy` alongside its scope, lens, playbooks and skills. The policy lists what to verify and which actions require approval. The host checks these gates before taking action. The public catalog uses six function directives. Existing shortcuts such as `/eng`, `/ops` and `/sales` still resolve through the legacy mapping.
 
 ### Fast requests and handoffs
 
@@ -117,3 +117,20 @@ A selected hosted provider receives only unresolved tasks eligible for fallback 
 | [Memory Hub](https://github.com/mohd-km/memory-hub) | Tracks tasks, job state and approvals. |
 
 [MIT license](LICENSE).
+
+## Functions and context packs
+
+`config/functions.json` is the canonical example for **build**, **research**, **network**, **operations**, **health** and **personal**. Copy it to `<data-dir>/functions.json` to edit function aliases, keyword matches, legacy mappings and project packs without editing the package. JavaScript hosts can pass the same object as `createRouter({ functionCatalog })`. The classifier adds `function`, `sub_function` and `project` to its response and preserves `department` for existing consumers.
+
+```sh
+agent-intent-router --pack --function operations --sub-function finance --project monthly-close "Review this month's categories"
+agent-intent-router --classify "/sales prepare for an intro"
+```
+
+Add project entries such as `"monthly-close": { "function": "operations", "pack": { "scope": "Monthly reconciliation" } }` under `projects`. An explicit function wins and a configured project must belong to it. A matching project pack can override its function and sub-function scope. A project slug supplied by a caller can travel with the packet even before a custom pack exists.
+
+## Connecting with sibling tools
+
+- [Agent Engine](https://github.com/mohd-km/agent-engine) accepts a packet's `objective` and `tier` as a job's `prompt` and `mode`. Pass the packet's scoped context as part of the prompt with `hasContext: true` only when your host has permission to share it.
+- [MCP Connector Hub](https://github.com/mohd-km/mcp-connector-hub) uses `hub_tools({connector})` for discovery, then `hub_call({connector, tool, arguments})` for execution. In your host, map a work packet's `route.tools[].id` to your connector ID and tool name, and confirm the discovered schema before calling.
+- [Memory Hub](https://github.com/mohd-km/memory-hub) can provide an authorized continuation. Run `hub-track context-handoff cli "<context-id>" "Review the follow-up"`, then pass the returned brief to `agent-intent-router --pack --function build --project sample` as the request argument.
