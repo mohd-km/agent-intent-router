@@ -32,3 +32,9 @@ test('custom context packs scope by function, sub-function and project', async (
   assert.equal(formatContextPack(other, { existingText: formatContextPack(packet).text }).skipped, false)
   await assert.rejects(router.buildWorkPacket({ ...item, function: 'network' }), /does not belong/)
 })
+
+test('a custom catalog can choose the fallback outside the bundled functions', async () => {
+  const functionCatalog = { defaultFunction: 'teaching', functions: { teaching: {} } }
+  const route = await createRouter({ provider: 'rules', functionCatalog }).classify('take another look')
+  assert.equal(route.function, 'teaching')
+})
