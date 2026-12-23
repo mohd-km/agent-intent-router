@@ -9,24 +9,24 @@
     <title>Agent Intent Router | Mohammed KM</title>
     <meta
       name="description"
-      content="Agent Intent Router reads a request and works out which tools and instructions an assistant will need."
+      content="See how Agent Intent Router recommends tools, instructions and permission checks before an assistant starts work."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://router.mohammed-km.in/" />
     <meta property="og:title" content="Agent Intent Router | Mohammed KM" />
-    <meta property="og:description" content="Agent Intent Router reads a request and works out which tools and instructions an assistant will need." />
+    <meta property="og:description" content="See how Agent Intent Router recommends tools, instructions and permission checks before an assistant starts work." />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Agent Intent Router | Mohammed KM" />
-    <meta name="twitter:description" content="Agent Intent Router reads a request and works out which tools and instructions an assistant will need." />
+    <meta name="twitter:description" content="See how Agent Intent Router recommends tools, instructions and permission checks before an assistant starts work." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Caudex:wght@400;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/mkm-topbar.css?v=wrap20261205" />
-    <link rel="stylesheet" href="/mkm-typography.css" />
-    <link rel="stylesheet" href="/styles.css?v=20261206" />
+    <link rel="stylesheet" href="/mkm-topbar.css?v=20261223-lg1" />
+    <link rel="stylesheet" href="/mkm-typography.css?v=20261223-lg1" />
+    <link rel="stylesheet" href="/styles.css?v=20261223-lg1" />
   </head>
   <body>
     <header class="mkm-topbar">
@@ -58,7 +58,8 @@
         <div class="container">
           <div class="eyebrow">Open-source demo</div>
           <h1 class="hero-title">Agent Intent Router</h1>
-          <p class="hero-thesis">Agent Intent Router reads a request and works out which tools and instructions an assistant will need. A request to find a receipt in email and record it in a spreadsheet, for example, needs access to both services. The router checks familiar wording and saved decisions first. When those clues are too weak, a model can classify the request. The assistant receives a short list of relevant tools, guidance and past corrections, along with the reasons for the selection.</p>
+          <p class="hero-thesis">“Find the receipt and put the amount in a spreadsheet” sounds like one task. It needs two tools and a decision about what each should do. I built a router that recommends the relevant tools, instructions and checks before an assistant starts work.</p>
+          <p class="hero-thesis">The router checks explicit labels and familiar wording first. It can reuse a previous decision or ask a model about an unfamiliar request. When two specialties are involved, it can name a lead and include the second reviewer’s instructions.</p>
           <div class="hero-actions">
             <a href="#prototype" class="btn btn-primary">Try a sample request</a>
           </div>
@@ -72,7 +73,7 @@
               <div class="section-kicker">INTERACTIVE PROTOTYPE</div>
               <h2 class="section-title">How a request becomes a list of tools</h2>
             </div>
-            <p class="section-desc">The examples show which words matched a rule, when a previous decision helped and what the assistant receives before it starts work.</p>
+            <p class="section-desc">Compare a request to find an invoice with one to forward it. Inspect the matched words, any saved classification and the checks supplied to the assistant.</p>
           </div>
 
           <div class="device-frame" aria-label="Agent Intent Router interactive console">
@@ -89,7 +90,7 @@
               </div>
               <div class="window-status-pill" id="router-status-pill">
                 <span class="status-dot"></span>
-                <span id="router-status-text">0 ms · 6 functions · 6 domains</span>
+                <span id="router-status-text">Sample tool recommendations</span>
               </div>
             </div>
 
@@ -98,7 +99,7 @@
               <div class="flow-card">
                 <div class="flow-card-head">
                   <span class="panel-label">THREE-LAYER CLASSIFICATION &amp; TOOL PIPELINE</span>
-                  <span class="flow-route-badge" id="flow-route-badge">Layer 1 matched in 0 ms</span>
+                  <span class="flow-route-badge" id="flow-route-badge">Matched known wording</span>
                 </div>
                 <div class="flow-svg-wrap">
                   <svg id="router-flow-svg" class="arch-flow-svg" viewBox="0 0 860 156" role="img" aria-label="Three-layer intent classification and tool routing pipeline">
@@ -118,7 +119,7 @@
                       <rect x="14" y="34" width="160" height="88" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6" />
                       <text x="28" y="57" font-size="10.5" font-weight="600" fill="#0f766e" letter-spacing="0.06em">1. LAYER 1 RULES</text>
                       <text id="r-s1-title" x="28" y="80" font-size="13.5" font-weight="600" fill="#0f172a">Engineering</text>
-                      <text id="r-s1-sub" x="28" y="102" font-size="11.5" fill="#475569">0 ms · 0 tokens</text>
+                      <text id="r-s1-sub" x="28" y="102" font-size="11.5" fill="#475569">Matched a rule</text>
                     </g>
                     <g id="r-stage-2">
                       <rect x="230" y="34" width="174" height="88" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
@@ -128,7 +129,7 @@
                     </g>
                     <g id="r-stage-3">
                       <rect x="460" y="34" width="174" height="88" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6" />
-                      <text x="474" y="57" font-size="10.5" font-weight="600" fill="#0f766e" letter-spacing="0.06em">3. CONTEXT PACK</text>
+                      <text x="474" y="57" font-size="10.5" font-weight="600" fill="#0f766e" letter-spacing="0.06em">3. SELECT INSTRUCTIONS</text>
                       <text id="r-s3-title" x="474" y="80" font-size="13.5" font-weight="600" fill="#0f172a">Worktree + Tests</text>
                       <text id="r-s3-sub" x="474" y="102" font-size="11.5" fill="#475569">2 playbooks loaded</text>
                     </g>
@@ -165,8 +166,8 @@
               <!-- 6 Functions Strip -->
               <div class="console-section">
                 <div class="console-section-head">
-                  <span class="panel-label">6 CANONICAL FUNCTIONS (WITH LEGACY ALIAS RESOLUTION)</span>
-                  <span class="result-badge is-ok" id="layer-badge">Layer 1 · Deterministic (0 ms)</span>
+                  <span class="panel-label">Six areas of work</span>
+                  <span class="result-badge is-ok" id="layer-badge">Step 1 · Match known wording</span>
                 </div>
                 <div class="dept-grid" id="dept-grid">
                   <!-- Rendered by app.js -->
@@ -177,7 +178,7 @@
               <div class="results-grid">
                 <div class="result-panel">
                   <div class="result-panel-head">
-                    <span class="panel-label">LAYER 3 SCOPED CONTEXT-PACK TRACE</span>
+                    <span class="panel-label">Instructions for this request</span>
                     <span class="result-badge" id="pack-badge">build</span>
                   </div>
                   <div class="pack-output" id="pack-output"></div>
@@ -203,11 +204,11 @@
                 </div>
                 <div class="scar-grid">
                   <div class="scar-col">
-                    <div class="kv-key">Past-mistake rules loaded on Turn 1 for this department (0 tokens)</div>
+                    <div class="kv-key">Checks supplied to the assistant</div>
                     <ul class="scar-list" id="scar-list"></ul>
                   </div>
                   <div class="scar-col">
-                    <div class="kv-key">Recurring corrections ready to graduate</div>
+                    <div class="kv-key">Repeated corrections</div>
                     <div class="scar-candidates" id="scar-candidates"></div>
                   </div>
                 </div>
@@ -225,14 +226,14 @@
               <h2 class="section-title">How the router chooses a tool</h2>
             </div>
             <p class="section-desc">
-              Every incoming request from chat, voice, email, or a web app passes through the same lightweight router before touching an agent engine.
+              Finding an invoice and sending it to someone else require different permissions.
             </p>
           </div>
 
           <div class="steps-grid">
             <article class="step-card step-teal">
-              <div class="step-badge">01 &middot; LAYER 1 RULES (0 MS)</div>
-              <h3>Look for clues in the request</h3>
+              <div class="step-badge">01 &middot; MATCH KNOWN WORDING</div>
+              <h3>Read the requested action</h3>
               <p>An explicit label such as /finance gives the router a starting point. Without a label, it looks for actions and subjects in the sentence. Finding an invoice and sending it can require different tools.</p>
             </article>
             <article class="step-card step-amber">
@@ -248,9 +249,9 @@
           </div>
 
           <div class="story-card">
-            <p><span class="story-beat">The problem</span>Sending every instruction with every request wastes time and makes important details harder to spot.</p>
-            <p><span class="story-beat">How it works</span>The router filters the instructions before handing the task to an assistant.</p>
-            <p class="story-try"><span class="story-beat">Repeated corrections</span>When the same fix comes up repeatedly, it can become a rule that applies before the next task starts.</p>
+            <p><span class="story-beat">The problem</span>Finding an invoice needs access to email. Forwarding it also needs permission to send.</p>
+            <p><span class="story-beat">How it works</span>The router selects guidance for the requested action and shows why it chose each tool.</p>
+            <p class="story-try"><span class="story-beat">Repeated corrections</span>A recurring correction can become an instruction for similar requests.</p>
           </div>
         </div>
       </section>
@@ -323,7 +324,7 @@
             <article class="surface-card" style="--card-accent: #0369a1;">
               <div>
                 <h3>Agent Browser Bridge</h3>
-                <p>Read a web page without disturbing your open tabs.</p>
+                <p>Read a public page directly or give an interactive form its own tab.</p>
               </div>
               <div class="surface-card-actions">
                 <a class="mkm-view" href="https://browser.mohammed-km.in">View</a>
@@ -336,7 +337,7 @@
             <article class="surface-card" style="--card-accent: #0284c7;">
               <div>
                 <h3>Inbound Email Agent</h3>
-                <p>Turn an email into a task and get the result by email.</p>
+                <p>Submit a verified email to a worker and choose where its result goes.</p>
               </div>
               <div class="surface-card-actions">
                 <a class="mkm-view" href="https://mail.mohammed-km.in">View</a>
@@ -357,7 +358,7 @@
               <div class="section-kicker">OPEN-SOURCE REPOSITORY</div>
               <h2 class="section-title">Open-Source Repository</h2>
               <p>
-                Adapted from the private classification and tool-discovery layer I run daily. Private accounts and personal playbooks were removed so anyone can drop it in front of their own agent pipeline with zero dependencies.
+                The standalone router supplies recommendations and leaves execution to the connected app.
               </p>
               <div class="clone-box">
                 <code>git clone https://github.com/mohd-km/agent-intent-router.git</code>
@@ -394,7 +395,7 @@
       </div>
     </footer>
 
-    <script type="module" src="/app.js?v=20261206"></script>
-    <script defer src="/section-nav.js?v=wrap20261205"></script>
+    <script type="module" src="/app.js?v=20261223-lg1"></script>
+    <script defer src="/section-nav.js?v=20261223-lg1"></script>
   </body>
 </html>
