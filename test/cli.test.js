@@ -31,7 +31,7 @@ test('CLI batch, work packet, registration, and audit work from a clean director
   assert.deepEqual(JSON.parse(packet.stdout).route.tools, [{ id: 'ticket-queue', kind: 'mcp' }])
   const audit = run('cli', ['--audit-coverage'])
   assert.equal(audit.status, 0, audit.stderr)
-  assert.equal(JSON.parse(audit.stdout).toolCount, 18)
+  assert.equal(JSON.parse(audit.stdout).toolCount, 19)
 })
 
 test('CLI rejects incompatible flags and invalid input', async t => {
