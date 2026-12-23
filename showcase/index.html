@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/favicon.png?v=2" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <title>Agent Intent Router | Mohammed KM</title>
+    <meta
+      name="description"
+      content="Unsure which tool can handle a request? Type a task below and choose Classify &amp; Route to see which tools it needs and why."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://router.mohammed-km.in/" />
+    <meta property="og:title" content="Agent Intent Router | Mohammed KM" />
+    <meta property="og:description" content="Unsure which tool can handle a request? Type a task below and choose Classify &amp; Route to see which tools it needs and why." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Agent Intent Router | Mohammed KM" />
+    <meta name="twitter:description" content="Unsure which tool can handle a request? Type a task below and choose Classify &amp; Route to see which tools it needs and why." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caudex:wght@400;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/mkm-topbar.css?v=wrap20261205" />
+    <link rel="stylesheet" href="/mkm-typography.css" />
+    <link rel="stylesheet" href="/styles.css?v=20261206" />
+  </head>
+  <body>
+    <header class="mkm-topbar">
+      <div class="mkm-topbar-inner">
+        <div class="mkm-brand">
+          <span class="mkm-brand-mark" aria-hidden="true">
+            <img src="/icon.svg" alt="" width="24" height="24" />
+          </span>
+          <span class="mkm-brand-name">Agent Intent Router</span>
+        </div>
+        <a class="mkm-topbar-projects" href="https://www.mohammed-km.in/projects" aria-label="View all projects"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="4.5" height="4.5" rx="1"/><rect x="9.5" y="2" width="4.5" height="4.5" rx="1"/><rect x="2" y="9.5" width="4.5" height="4.5" rx="1"/><rect x="9.5" y="9.5" width="4.5" height="4.5" rx="1"/></svg><span>Projects</span></a>
+      </div>
+      <nav class="mkm-secnav" aria-label="Page sections">
+        <div class="mkm-secnav-inner">
+          <div class="mkm-secnav-track">
+            <span class="mkm-secnav-slider" aria-hidden="true"></span>
+            <a class="mkm-secnav-link is-active" href="#overview" aria-current="location">Overview</a>
+            <a class="mkm-secnav-link" href="#prototype">Interactive Prototype</a>
+            <a class="mkm-secnav-link" href="#how-it-works">How It Works</a>
+            <a class="mkm-secnav-link" href="#surfaces">Connected Tools</a>
+            <a class="mkm-secnav-link" href="#open-source">Open-Source Repository</a>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section id="overview" class="hero">
+        <div class="container">
+          <div class="eyebrow">Open-source demo</div>
+          <h1 class="hero-title">Agent Intent Router</h1>
+          <p class="hero-thesis">Unsure which tool can handle a request? Type a task below and choose Classify &amp; Route to see which tools it needs and why.</p>
+          <div class="hero-actions">
+            <a href="#prototype" class="btn btn-primary">Try a sample request</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="prototype" class="section section-bordered">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">INTERACTIVE PROTOTYPE</div>
+              <h2 class="section-title">Which tools does this task need?</h2>
+            </div>
+            <p class="section-desc">
+              Pick a sample prompt or type your own instruction below. Watch Layer 1 deterministic rules, Layer 2 cached fallback, Layer 3 context packs, and dynamic tool discovery fire live.
+            </p>
+          </div>
+
+          <div class="device-frame" aria-label="Agent Intent Router interactive console">
+            <div class="device-chrome">
+              <div class="window-dots" aria-hidden="true">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-amber"></span>
+                <span class="dot dot-green"></span>
+              </div>
+              <div class="mobile-notch" aria-hidden="true"></div>
+              <div class="window-address">
+                <span class="address-lock" aria-hidden="true"></span>
+                <span>router.local / intent-console</span>
+              </div>
+              <div class="window-status-pill" id="router-status-pill">
+                <span class="status-dot"></span>
+                <span id="router-status-text">0 ms · 6 functions · 6 domains</span>
+              </div>
+            </div>
+
+            <div class="device-screen">
+              <!-- Live 4-Stage Pipeline SVG -->
+              <div class="flow-card">
+                <div class="flow-card-head">
+                  <span class="panel-label">THREE-LAYER CLASSIFICATION &amp; TOOL PIPELINE</span>
+                  <span class="flow-route-badge" id="flow-route-badge">Layer 1 matched in 0 ms</span>
+                </div>
+                <div class="flow-svg-wrap">
+                  <svg id="router-flow-svg" class="arch-flow-svg" viewBox="0 0 860 156" role="img" aria-label="Three-layer intent classification and tool routing pipeline">
+                    <defs>
+                      <marker id="r-arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
+                      </marker>
+                      <marker id="r-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+                      </marker>
+                    </defs>
+                    <line id="r-edge-1" x1="176" y1="78" x2="226" y2="78" stroke="#0f766e" stroke-width="2.5" marker-end="url(#r-arrow-active)" />
+                    <line id="r-edge-2" x1="406" y1="78" x2="456" y2="78" stroke="#0f766e" stroke-width="2.5" marker-end="url(#r-arrow-active)" />
+                    <line id="r-edge-3" x1="636" y1="78" x2="686" y2="78" stroke="#0f766e" stroke-width="2.5" marker-end="url(#r-arrow-active)" />
+
+                    <g id="r-stage-1">
+                      <rect x="14" y="34" width="160" height="88" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6" />
+                      <text x="28" y="57" font-size="10.5" font-weight="600" fill="#0f766e" letter-spacing="0.06em">1. LAYER 1 RULES</text>
+                      <text id="r-s1-title" x="28" y="80" font-size="13.5" font-weight="600" fill="#0f172a">Engineering</text>
+                      <text id="r-s1-sub" x="28" y="102" font-size="11.5" fill="#475569">0 ms · 0 tokens</text>
+                    </g>
+                    <g id="r-stage-2">
+                      <rect x="230" y="34" width="174" height="88" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+                      <text x="244" y="57" font-size="10.5" font-weight="600" fill="#64748b" letter-spacing="0.06em">2. LAYER 2 FALLBACK</text>
+                      <text id="r-s2-title" x="244" y="80" font-size="13.5" font-weight="600" fill="#0f172a">Skipped (Hit)</text>
+                      <text id="r-s2-sub" x="244" y="102" font-size="11.5" fill="#475569">No LLM needed</text>
+                    </g>
+                    <g id="r-stage-3">
+                      <rect x="460" y="34" width="174" height="88" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6" />
+                      <text x="474" y="57" font-size="10.5" font-weight="600" fill="#0f766e" letter-spacing="0.06em">3. CONTEXT PACK</text>
+                      <text id="r-s3-title" x="474" y="80" font-size="13.5" font-weight="600" fill="#0f172a">Worktree + Tests</text>
+                      <text id="r-s3-sub" x="474" y="102" font-size="11.5" fill="#475569">2 playbooks loaded</text>
+                    </g>
+                    <g id="r-stage-4">
+                      <rect x="690" y="34" width="156" height="88" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6" />
+                      <text x="704" y="57" font-size="10.5" font-weight="600" fill="#0f766e" letter-spacing="0.06em">4. TOOL ROUTER</text>
+                      <text id="r-s4-title" x="704" y="80" font-size="13.5" font-weight="600" fill="#0f172a">Cloud &amp; DevOps</text>
+                      <text id="r-s4-sub" x="704" y="102" font-size="11.5" fill="#475569">0.03 ms · 3 tools</text>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Prompt Input + Quick Samples -->
+              <div class="console-section">
+                <div class="console-section-head">
+                  <span class="panel-label">ENTER ANY INSTRUCTION OR PREFIX (/build, /research, /ops, OR LEGACY /eng, /sales)</span>
+                  <button type="button" class="btn-dispatch" id="route-btn">Classify &amp; Route</button>
+                </div>
+                <div class="custom-prompt-row">
+                  <input
+                    type="text"
+                    id="router-input"
+                    class="custom-prompt-input"
+                    value="/eng fix login retry bug and run unit tests before deploying to Cloudflare"
+                    aria-label="Instruction to classify and route"
+                  />
+                </div>
+                <div class="sample-chips" id="sample-chips" role="group" aria-label="Sample prompts">
+                  <!-- Rendered by app.js -->
+                </div>
+              </div>
+
+              <!-- 6 Functions Strip -->
+              <div class="console-section">
+                <div class="console-section-head">
+                  <span class="panel-label">6 CANONICAL FUNCTIONS (WITH LEGACY ALIAS RESOLUTION)</span>
+                  <span class="result-badge is-ok" id="layer-badge">Layer 1 · Deterministic (0 ms)</span>
+                </div>
+                <div class="dept-grid" id="dept-grid">
+                  <!-- Rendered by app.js -->
+                </div>
+              </div>
+
+              <!-- Live Output Panels -->
+              <div class="results-grid">
+                <div class="result-panel">
+                  <div class="result-panel-head">
+                    <span class="panel-label">LAYER 3 SCOPED CONTEXT-PACK TRACE</span>
+                    <span class="result-badge" id="pack-badge">build</span>
+                  </div>
+                  <div class="pack-output" id="pack-output"></div>
+                </div>
+
+                <div class="result-panel">
+                  <div class="result-panel-head">
+                    <span class="panel-label">DYNAMIC INTENT &amp; TOOL ROUTER</span>
+                    <span class="result-badge is-ok" id="tool-latency-badge">0.03 ms</span>
+                  </div>
+                  <div class="pack-output" id="tool-output"></div>
+                </div>
+              </div>
+
+              <!-- Past-Mistake Rules (Turn-1 Scars) + Auto-Graduation -->
+              <div class="console-section scar-console">
+                <div class="console-section-head">
+                  <span class="panel-label">REPEATED CORRECTIONS</span>
+                  <div class="scar-actions">
+                    <span class="result-badge" id="scar-count-badge">6 active rules</span>
+                    <button type="button" class="btn-scar" id="promote-scars-btn">Promote recurring corrections</button>
+                  </div>
+                </div>
+                <div class="scar-grid">
+                  <div class="scar-col">
+                    <div class="kv-key">Past-mistake rules loaded on Turn 1 for this department (0 tokens)</div>
+                    <ul class="scar-list" id="scar-list"></ul>
+                  </div>
+                  <div class="scar-col">
+                    <div class="kv-key">Recurring corrections ready to graduate</div>
+                    <div class="scar-candidates" id="scar-candidates"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="how-it-works" class="section section-bordered">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">HOW IT WORKS</div>
+              <h2 class="section-title">How the router chooses a tool</h2>
+            </div>
+            <p class="section-desc">
+              Every incoming request from chat, voice, email, or a web app passes through the same lightweight router before touching an agent engine.
+            </p>
+          </div>
+
+          <div class="steps-grid">
+            <article class="step-card step-teal">
+              <div class="step-badge">01 &middot; LAYER 1 RULES (0 MS)</div>
+              <h3>Look for clues in the request</h3>
+              <p>The router checks labels like /finance and looks for words that identify the task.</p>
+            </article>
+            <article class="step-card step-amber">
+              <div class="step-badge">02 &middot; LAYER 2 CACHED FALLBACK</div>
+              <h3>Remember unfamiliar requests</h3>
+              <p>When the rules fall short, the router asks an AI model and saves confident answers for similar requests.</p>
+            </article>
+            <article class="step-card step-indigo">
+              <div class="step-badge">03 &middot; LAYER 3 PACKS, RULES &amp; TOOLS</div>
+              <h3>Gather the right tools</h3>
+              <p>The router includes only the instructions, past corrections and tools relevant to the task.</p>
+            </article>
+          </div>
+
+          <div class="story-card">
+            <p><span class="story-beat">The problem</span>Sending every instruction with every request wastes time and makes important details harder to spot.</p>
+            <p><span class="story-beat">How it works</span>The router filters the instructions before handing the task to an assistant.</p>
+            <p class="story-try"><span class="story-beat">Try this first</span>Choose <strong>Promote recurring corrections</strong> to turn repeated fixes into rules for future requests.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="surfaces" class="section section-bordered" aria-labelledby="surfaces-heading">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">RELATED PROJECTS</div>
+              <h2 id="surfaces-heading" class="section-title">Connected Tools</h2>
+            </div>
+            <p class="section-desc">
+              Explore these related tools with sample tasks.
+            </p>
+          </div>
+
+          <div class="surfaces-grid">
+            <article class="surface-card" style="--card-accent: #4f46e5;">
+              <div>
+                <h3>Multi-Node Agent Engine</h3>
+                <p>Choose a computer to run a task and track its progress.</p>
+              </div>
+              <div class="tool-actions">
+                  <a class="surface-btn" href="https://engine.mohammed-km.in">View</a>
+                  <a class="surface-btn" href="https://github.com/mohd-km/agent-engine">GitHub</a>
+                </div>
+            </article>
+            <article class="surface-card" style="--card-accent: #0f766e;">
+              <div>
+                <h3>MCP Connector Hub</h3>
+                <p>Connect several apps to the same set of tools.</p>
+              </div>
+              <div class="tool-actions">
+                  <a class="surface-btn" href="https://mcp.mohammed-km.in">View</a>
+                  <a class="surface-btn" href="https://github.com/mohd-km/mcp-connector-hub">GitHub</a>
+                </div>
+            </article>
+            <article class="surface-card" style="--card-accent: #5865f2;">
+              <div>
+                <h3>Discord Agent</h3>
+                <p>Start a task in Discord and get the result in the same chat.</p>
+              </div>
+              <div class="tool-actions">
+                  <a class="surface-btn" href="https://discord.mohammed-km.in">View</a>
+                  <a class="surface-btn" href="https://github.com/mohd-km/discord-agent">GitHub</a>
+                </div>
+            </article>
+            <article class="surface-card" style="--card-accent: #d97706;">
+              <div>
+                <h3>Personal Agent Memory Hub</h3>
+                <p>Review requests, approve actions and track unfinished tasks.</p>
+              </div>
+              <div class="tool-actions">
+                  <a class="surface-btn" href="https://hub.mohammed-km.in">View</a>
+                  <a class="surface-btn" href="https://github.com/mohd-km/memory-hub">GitHub</a>
+                </div>
+            </article>
+            <article class="surface-card" style="--card-accent: #0369a1;">
+              <div>
+                <h3>Agent Browser Bridge</h3>
+                <p>Read a web page without disturbing your open tabs.</p>
+              </div>
+              <div class="tool-actions">
+                  <a class="surface-btn" href="https://browser.mohammed-km.in">View</a>
+                  <a class="surface-btn" href="https://github.com/mohd-km/agent-browser-bridge">GitHub</a>
+                </div>
+            </article>
+            <article class="surface-card" style="--card-accent: #0284c7;">
+              <div>
+                <h3>Inbound Email Agent</h3>
+                <p>Turn an email into a task and get the result by email.</p>
+              </div>
+              <div class="tool-actions">
+                  <a class="surface-btn" href="https://mail.mohammed-km.in">View</a>
+                  <a class="surface-btn" href="https://github.com/mohd-km/inbound-email-agent">GitHub</a>
+                </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="open-source" class="section section-bordered oss-section">
+        <div class="container">
+          <div class="oss-card">
+            <div class="oss-copy">
+              <div class="section-kicker">OPEN-SOURCE REPOSITORY</div>
+              <h2 class="section-title">Open-Source Repository</h2>
+              <p>
+                Adapted from the private classification and tool-discovery layer I run daily. Private accounts and personal playbooks were removed so anyone can drop it in front of their own agent pipeline with zero dependencies.
+              </p>
+              <div class="clone-box">
+                <code>git clone https://github.com/mohd-km/agent-intent-router.git</code>
+              </div>
+            </div>
+            <div class="oss-action">
+              <a
+                href="https://github.com/mohd-km/agent-intent-router"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary btn-oss"
+              >
+                View Open-Source Code on GitHub
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <div class="footer-title">Agent Intent Router, by Mohammed KM</div>
+          <p class="footer-note">
+            Everything on this page runs locally in your browser with sample catalogs. No AI is called and no personal data is used.
+          </p>
+        </div>
+        <div class="footer-meta">
+          <a href="https://mohammed-km.in" target="_blank" rel="noopener noreferrer">mohammed-km.in</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="#top">Back to top</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/app.js?v=20261206"></script>
+    <script defer src="/section-nav.js?v=wrap20261205"></script>
+  </body>
+</html>
