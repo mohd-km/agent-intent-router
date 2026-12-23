@@ -9,15 +9,15 @@
     <title>Agent Intent Router | Mohammed KM</title>
     <meta
       name="description"
-      content="Unsure which tool can handle a request? Type a task below and choose Classify &amp; Route to see which tools it needs and why."
+      content="Agent Intent Router reads a request and works out which tools and instructions an assistant will need."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://router.mohammed-km.in/" />
     <meta property="og:title" content="Agent Intent Router | Mohammed KM" />
-    <meta property="og:description" content="Unsure which tool can handle a request? Type a task below and choose Classify &amp; Route to see which tools it needs and why." />
+    <meta property="og:description" content="Agent Intent Router reads a request and works out which tools and instructions an assistant will need." />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Agent Intent Router | Mohammed KM" />
-    <meta name="twitter:description" content="Unsure which tool can handle a request? Type a task below and choose Classify &amp; Route to see which tools it needs and why." />
+    <meta name="twitter:description" content="Agent Intent Router reads a request and works out which tools and instructions an assistant will need." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -58,7 +58,7 @@
         <div class="container">
           <div class="eyebrow">Open-source demo</div>
           <h1 class="hero-title">Agent Intent Router</h1>
-          <p class="hero-thesis">Unsure which tool can handle a request? Type a task below and choose Classify &amp; Route to see which tools it needs and why.</p>
+          <p class="hero-thesis">Agent Intent Router reads a request and works out which tools and instructions an assistant will need. A request to find a receipt in email and record it in a spreadsheet, for example, needs access to both services. The router checks familiar wording and saved decisions first. When those clues are too weak, a model can classify the request. The assistant receives a short list of relevant tools, guidance and past corrections, along with the reasons for the selection.</p>
           <div class="hero-actions">
             <a href="#prototype" class="btn btn-primary">Try a sample request</a>
           </div>
@@ -70,11 +70,9 @@
           <div class="section-head">
             <div>
               <div class="section-kicker">INTERACTIVE PROTOTYPE</div>
-              <h2 class="section-title">Which tools does this task need?</h2>
+              <h2 class="section-title">How a request becomes a list of tools</h2>
             </div>
-            <p class="section-desc">
-              Pick a sample prompt or type your own instruction below. Watch Layer 1 deterministic rules, Layer 2 cached fallback, Layer 3 context packs, and dynamic tool discovery fire live.
-            </p>
+            <p class="section-desc">The examples show which words matched a rule, when a previous decision helped and what the assistant receives before it starts work.</p>
           </div>
 
           <div class="device-frame" aria-label="Agent Intent Router interactive console">
@@ -235,24 +233,24 @@
             <article class="step-card step-teal">
               <div class="step-badge">01 &middot; LAYER 1 RULES (0 MS)</div>
               <h3>Look for clues in the request</h3>
-              <p>The router checks labels like /finance and looks for words that identify the task.</p>
+              <p>An explicit label such as /finance gives the router a starting point. Without a label, it looks for actions and subjects in the sentence. Finding an invoice and sending it can require different tools.</p>
             </article>
             <article class="step-card step-amber">
               <div class="step-badge">02 &middot; LAYER 2 CACHED FALLBACK</div>
               <h3>Remember unfamiliar requests</h3>
-              <p>When the rules fall short, the router asks an AI model and saves confident answers for similar requests.</p>
+              <p>If the wording is unfamiliar, the router checks past classifications before asking a model. It saves confident results so the same kind of request can take a shorter route next time.</p>
             </article>
             <article class="step-card step-indigo">
               <div class="step-badge">03 &middot; LAYER 3 PACKS, RULES &amp; TOOLS</div>
               <h3>Gather the right tools</h3>
-              <p>The router includes only the instructions, past corrections and tools relevant to the task.</p>
+              <p>The selected category narrows the list of available tools. The router adds relevant working instructions and earlier corrections so the assistant can start with the details that matter for this request.</p>
             </article>
           </div>
 
           <div class="story-card">
             <p><span class="story-beat">The problem</span>Sending every instruction with every request wastes time and makes important details harder to spot.</p>
             <p><span class="story-beat">How it works</span>The router filters the instructions before handing the task to an assistant.</p>
-            <p class="story-try"><span class="story-beat">Try this first</span>Choose <strong>Promote recurring corrections</strong> to turn repeated fixes into rules for future requests.</p>
+            <p class="story-try"><span class="story-beat">Repeated corrections</span>When the same fix comes up repeatedly, it can become a rule that applies before the next task starts.</p>
           </div>
         </div>
       </section>
