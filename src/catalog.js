@@ -53,7 +53,13 @@ export function loadCatalog(dataDir) {
   const catalog = structuredClone(baseCatalog)
   for (const { id, tool } of readLocalTools(dataDir)) {
     checkTool(id, tool, catalog.domains)
-    if (Object.hasOwn(catalog.tools, id)) throw new Error('Duplicate tool: ' + id)
+    if (id === 'netlify') {
+      // Preserve registrations from before Netlify was added to the bundled catalog.
+      const bundledTools = catalog.domains['service-monitoring'].tools
+      bundledTools.splice(bundledTools.indexOf(id), 1)
+    } else if (Object.hasOwn(catalog.tools, id)) {
+      throw new Error('Duplicate tool: ' + id)
+    }
     catalog.tools[id] = { kind: tool.kind, keywords: tool.keywords }
     catalog.domains[tool.domain].tools.push(id)
   }
@@ -114,7 +120,7 @@ export function createIntentRouter(source) {
   const audit = auditCatalog({ domains, tools, playbooks })
   if (!audit.ok) throw new Error('Catalog coverage failed: ' + JSON.stringify(audit))
   const toolIndex = new Map(Object.entries(tools).map(([id, tool]) => [id, {
-    id, kind: tool.kind, terms: indexTerms([id, ...(tool.keywords ?? [])])
+    id, kind: tool.kind, explicitOnly: tool.explicitOnly, terms: indexTerms([id, ...(tool.keywords ?? [])])
   }]))
   const domainIndex = Object.entries(domains).map(([id, entry]) => ({
     id, terms: indexTerms(entry.keywords), tools: entry.tools.map(tool => toolIndex.get(tool))
@@ -141,7 +147,7 @@ export function createIntentRouter(source) {
     const book = candidates.find(row => row.score > 0) ??
       candidates.find(row => domains[row.domain].defaultPlaybook === row.id) ?? candidates[0] ??
       playbookIndex.find(entry => entry.id === 'general-review')
-    const suggestedTools = best ? (best.explicitTools.length ? best.explicitTools : best.tools) : []
+    const suggestedTools = best ? (best.explicitTools.length ? best.explicitTools : best.tools.filter(tool => !tool.explicitOnly)) : []
     return {
       intent: book.id,
       capability: best?.id ?? null,

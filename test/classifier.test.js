@@ -176,6 +176,14 @@ test('bounded transformations use Fast and skip model fallback and tool lookup',
   assert.equal(classifyRules('Draft a two-line birthday invitation.').simple_llm_only, true)
 })
 
+test('extracts from inline text without routing the source content as instructions', async () => {
+  const router = createRouter({ provider: 'rules' })
+  const packet = await router.buildWorkPacket('Extract the names: Alex will deploy the app and then email Sam.')
+  assert.equal(packet.tier, 'fast')
+  assert.equal(packet.simple_llm_only, true)
+  assert.deepEqual(packet.route.tools, [])
+})
+
 test('keeps state changes, external context, oversize requests and explicit Think out of the simple path', () => {
   const cases = [
     'Summarize this and then send it: Sample minutes',
@@ -183,6 +191,11 @@ test('keeps state changes, external context, oversize requests and explicit Thin
     'Summarize this; send a copy: Sample minutes',
     'Rewrite the source code to use a loop.',
     'Summarize the attached invoice.',
+    'Extract names from the calendar',
+    'Extract names with the terminal: Alex and Sam',
+    'Extract the names and then email them: Alex and Sam',
+    'Think mode: Extract the names: Alex and Sam',
+    { text: 'Extract the names: Alex and Sam', context: ['Check earlier entries, too.'] },
     'Think mode: Describe photosynthesis',
     'Engine: example. Describe photosynthesis.',
     { text: 'Rewrite this: An example.', context: ['Additional context'] },

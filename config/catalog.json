@@ -72,7 +72,8 @@
       ],
       "tools": [
         "status-dashboard",
-        "log-viewer"
+        "log-viewer",
+        "netlify"
       ],
       "defaultPlaybook": "service-operations"
     },
@@ -191,6 +192,11 @@
     "log-viewer": {
       "kind": "native",
       "keywords": []
+    },
+    "netlify": {
+      "kind": "native",
+      "keywords": [],
+      "explicitOnly": true
     },
     "spreadsheet": {
       "kind": "mcp",

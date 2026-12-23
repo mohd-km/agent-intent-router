@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -81,8 +81,32 @@ test('tools can be registered locally, found by alias, and audited after reloadi
   const router = createRouter({ dataDir })
   assert.deepEqual(router.routeIntent('Find this in the ticket tracker').tools,
     [{ id: 'issue-board', kind: 'native' }])
-  assert.equal(router.auditCoverage().toolCount, 18)
+  assert.equal(router.auditCoverage().toolCount, 19)
   await assert.rejects(registerTool('../escape', 'version-control', { dataDir }), /tool ID/)
   await assert.rejects(registerTool('fake', 'missing', { dataDir }), /Unknown capability/)
   await assert.rejects(registerTool('fake', 'calendar-planning', { dataDir, kind: 'unsupported' }), /tool needs kind/)
+})
+
+test('suggests the native Netlify CLI only when the request names it', async () => {
+  const router = createRouter({ provider: 'rules' })
+  const { route } = await router.buildWorkPacket('Inspect the Netlify deployment')
+  assert.equal(route.capability, 'service-monitoring')
+  assert.equal(route.playbook.id, 'service-operations')
+  assert.deepEqual(route.tools, [{ id: 'netlify', kind: 'native' }])
+  assert.deepEqual(router.routeIntent('Check the uptime').tools.map(tool => tool.id),
+    ['status-dashboard', 'log-viewer'])
+  assert.equal(router.auditCoverage().ok, true)
+})
+
+test('loads existing user-defined Netlify tools', async t => {
+  const dataDir = await directory(t)
+  const tools = join(dataDir, 'tools')
+  await mkdir(tools)
+  await writeFile(join(tools, 'netlify.json'), JSON.stringify({
+    domain: 'version-control', kind: 'mcp', keywords: ['custom netlify']
+  }))
+  const router = createRouter({ dataDir })
+  assert.equal(router.routeIntent('Inspect custom Netlify').capability, 'version-control')
+  assert.deepEqual(router.routeIntent('Inspect custom Netlify').tools, [{ id: 'netlify', kind: 'mcp' }])
+  assert.equal(router.auditCoverage().ok, true)
 })
