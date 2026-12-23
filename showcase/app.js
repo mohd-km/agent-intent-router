@@ -89,17 +89,17 @@ const TOOL_DOMAINS = [
 ];
 
 const BASE_SCARS = [
-  { id: 'scar-001', domain: 'all', cls: 'false_green', rule: 'Never report done, fixed, sent, or live without destination readback (file check, passing test, or live response check).' },
-  { id: 'scar-002', domain: 'build', cls: 'destructive_shell', rule: 'Never run blanket process kills or push directly to main; stop exact process IDs and merge through a pull request.' },
-  { id: 'scar-003', domain: 'build', cls: 'shallow_verify', rule: 'Never treat HTTP 200 alone as proof; inspect the live payload, freshness timestamp, or log output.' },
-  { id: 'scar-004', domain: 'ops', cls: 'timezone_drift', rule: 'Convert timestamps explicitly between server UTC and local user timezone before scheduling reminders.' },
-  { id: 'scar-005', domain: 'all', cls: 'token_waste', rule: 'Use zero-token local scripts and APIs for reads instead of multi-turn agent loops.' },
-  { id: 'scar-006', domain: 'network', cls: 'browser_loop', rule: 'Check known login-gated or blocked portal rules before launching a browser automation session.' }
+  { id: 'check-001', domain: 'all', cls: 'false_green', rule: 'Never report done, fixed, sent, or live without destination readback (file check, passing test, or live response check).' },
+  { id: 'check-002', domain: 'build', cls: 'destructive_shell', rule: 'Never run blanket process kills or push directly to main; stop exact process IDs and merge through a pull request.' },
+  { id: 'check-003', domain: 'build', cls: 'shallow_verify', rule: 'Never treat HTTP 200 alone as proof; inspect the live payload, freshness timestamp, or log output.' },
+  { id: 'check-004', domain: 'ops', cls: 'timezone_drift', rule: 'Convert timestamps explicitly between server UTC and local user timezone before scheduling reminders.' },
+  { id: 'check-005', domain: 'all', cls: 'token_waste', rule: 'Use zero-token local scripts and APIs for reads instead of multi-turn agent loops.' },
+  { id: 'check-006', domain: 'network', cls: 'browser_loop', rule: 'Check known login-gated or blocked portal rules before launching a browser automation session.' }
 ];
 
 const RECURRING_CORRECTIONS = [
-  { id: 'scar-007', domain: 'build', cls: 'recurring_correction', repeats: 3, rule: 'Always verify the preview URL at 390px and 1280px before merging a release branch.' },
-  { id: 'scar-008', domain: 'ops', cls: 'recurring_correction', repeats: 2, rule: 'Send failed background sync alerts to the incident channel with the job ID.' }
+  { id: 'check-007', domain: 'build', cls: 'recurring_correction', repeats: 3, rule: 'Always verify the preview URL at 390px and 1280px before merging a release branch.' },
+  { id: 'check-008', domain: 'ops', cls: 'recurring_correction', repeats: 2, rule: 'Send failed background sync alerts to the incident channel with the job ID.' }
 ];
 
 const SAMPLES = [
@@ -153,11 +153,11 @@ function classify(text) {
 
   for (const fn of FUNCTIONS) {
     if (lower.startsWith(fn.prefix + ' ') || lower === fn.prefix || lower.startsWith(fn.id + ':')) {
-      return { fn, layer: 1, aliasUsed: null, reason: `Canonical directive (${fn.prefix})`, latency: '0 ms', tokens: 0, matched: [fn.prefix] };
+      return { fn, layer: 1, aliasUsed: null, reason: `Canonical directive (${fn.prefix})`, latency: 'Rule match', tokens: 0, matched: [fn.prefix] };
     }
     for (const alias of fn.aliases) {
       if (lower.startsWith(alias + ' ') || lower === alias || lower.startsWith(alias + ':')) {
-        return { fn, layer: 1, aliasUsed: alias, reason: `Legacy alias ${alias} -> canonical ${fn.id}`, latency: '0 ms', tokens: 0, matched: [alias] };
+        return { fn, layer: 1, aliasUsed: alias, reason: `Legacy alias ${alias} -> canonical ${fn.id}`, latency: 'Rule match', tokens: 0, matched: [alias] };
       }
     }
   }
@@ -172,7 +172,7 @@ function classify(text) {
     }
   }
   if (best && bestHits.length > 0) {
-    return { fn: best, layer: 1, aliasUsed: null, reason: `Matched signals: ${bestHits.slice(0, 3).join(', ')}`, latency: '0 ms', tokens: 0, matched: bestHits };
+    return { fn: best, layer: 1, aliasUsed: null, reason: `Matched signals: ${bestHits.slice(0, 3).join(', ')}`, latency: 'Rule match', tokens: 0, matched: bestHits };
   }
 
   const fallbackFn = FUNCTIONS.find((f) => f.id === 'ops');
@@ -181,7 +181,7 @@ function classify(text) {
     layer: 2,
     aliasUsed: null,
     reason: 'Ambiguous prompt -> queued Layer 2 fast-model fallback (cached @ 0.84 confidence)',
-    latency: '140 ms (0 ms on repeat)',
+    latency: 'Sample model decision',
     tokens: 95,
     matched: []
   };
@@ -220,7 +220,7 @@ function renderSamples() {
 
 function renderScarSection(matchedScars) {
   const all = activeScars();
-  scarCountBadgeEl.textContent = `${all.length} active scars`;
+  scarCountBadgeEl.textContent = `${all.length} active rules`;
   scarCountBadgeEl.className = scarsPromoted ? 'result-badge is-ok' : 'result-badge';
   promoteScarsBtn.textContent = scarsPromoted ? 'Reset promotion demo' : 'Promote recurring corrections';
 
@@ -235,7 +235,7 @@ function renderScarSection(matchedScars) {
     <div class="scar-cand ${scarsPromoted ? 'is-graduated' : ''}">
       <div class="scar-cand-top">
         <span class="mini-tag">${c.domain}</span>
-        <span class="scar-cand-status">${scarsPromoted ? 'Graduated (' + c.id + ')' : 'Seen ' + c.repeats + 'x · Ready'}</span>
+        <span class="scar-cand-status">${scarsPromoted ? 'Added (' + c.id + ')' : 'Seen ' + c.repeats + 'x · Ready'}</span>
       </div>
       <div class="scar-cand-rule">${c.rule}</div>
     </div>
@@ -261,26 +261,26 @@ function runRouter() {
 
   if (cls.layer === 1) {
     layerBadgeEl.textContent = cls.aliasUsed
-      ? `Layer 1 · Alias ${cls.aliasUsed} -> ${cls.fn.id} (0 ms)`
+      ? `Layer 1 · Alias ${cls.aliasUsed} -> ${cls.fn.id}`
       : `Layer 1 · Deterministic (${cls.latency})`;
     layerBadgeEl.className = 'result-badge is-ok';
     flowRouteBadgeEl.textContent = cls.aliasUsed
-      ? `Alias ${cls.aliasUsed} -> ${cls.fn.label} (0 ms) -> ${tr.domain.name}`
+      ? `Alias ${cls.aliasUsed} -> ${cls.fn.label} -> ${tr.domain.name}`
       : `${cls.fn.label} via Layer 1 (${cls.latency}) -> ${tr.domain.name}`;
   } else {
-    layerBadgeEl.textContent = 'Layer 2 · Cached LLM Fallback';
+    layerBadgeEl.textContent = 'Layer 2 · Saved or sample model decision';
     layerBadgeEl.className = 'result-badge is-warn';
-    flowRouteBadgeEl.textContent = `Layer 1 miss -> Layer 2 cached fallback (${cls.fn.label})`;
+    flowRouteBadgeEl.textContent = `No wording match · review the sample decision (${cls.fn.label})`;
   }
   packBadgeEl.textContent = cls.aliasUsed ? `${cls.aliasUsed} -> ${cls.fn.id}` : cls.fn.id;
   toolLatencyBadgeEl.textContent = tr.latency;
 
   document.getElementById('r-s1-title').textContent = cls.layer === 1 ? cls.fn.label : 'Unclassified';
-  document.getElementById('r-s1-sub').textContent = cls.aliasUsed ? `alias ${cls.aliasUsed} · 0 ms` : (cls.layer === 1 ? '0 ms · 0 tokens' : '0 ms -> pass to L2');
-  document.getElementById('r-s2-title').textContent = cls.layer === 1 ? 'Skipped (Hit)' : 'Fast LLM + Cache';
-  document.getElementById('r-s2-sub').textContent = cls.layer === 1 ? 'No LLM needed' : '0.84 conf · cached';
-  document.getElementById('r-s3-title').textContent = cls.fn.label + ' Pack';
-  document.getElementById('r-s3-sub').textContent = `${cls.fn.playbooks.length} playbooks · ${scars.length} scars`;
+  document.getElementById('r-s1-sub').textContent = cls.aliasUsed ? `alias ${cls.aliasUsed} · rule match` : (cls.layer === 1 ? 'Matched a rule' : 'Check for a saved decision');
+  document.getElementById('r-s2-title').textContent = cls.layer === 1 ? 'Skipped (Hit)' : 'Model or saved result';
+  document.getElementById('r-s2-sub').textContent = cls.layer === 1 ? 'No LLM needed' : 'Sample saved result';
+  document.getElementById('r-s3-title').textContent = cls.fn.label + ' guides';
+  document.getElementById('r-s3-sub').textContent = `${cls.fn.playbooks.length} guides · ${scars.length} checks`;
   document.getElementById('r-s4-title').textContent = tr.domain.name.slice(0, 18);
   document.getElementById('r-s4-sub').textContent = `${tr.latency} · ${tr.domain.mcp.length + tr.domain.cli.length} tools`;
 
@@ -290,11 +290,11 @@ function runRouter() {
 
   packOutputEl.innerHTML = `
     <div class="kv-row"><span class="kv-key">Decision</span><span class="kv-val">${cls.reason}</span></div>
-    <div class="kv-row"><span class="kv-key">Scoped context slice</span><span class="kv-val"><code>${cls.fn.slice}</code></span></div>
-    <div class="kv-row"><span class="kv-key">Pack budget</span><span class="kv-val">${cls.fn.budget}</span></div>
+    <div class="kv-row"><span class="kv-key">Relevant instructions</span><span class="kv-val"><code>${cls.fn.slice}</code></span></div>
+    <div class="kv-row"><span class="kv-key">Instruction limit</span><span class="kv-val">${cls.fn.budget}</span></div>
     <div class="kv-row"><span class="kv-key">Worker defaults</span><span class="kv-val"><code>${cls.fn.defaults}</code></span></div>
-    <div class="kv-row"><span class="kv-key">Preloaded playbooks</span><span class="kv-val">${cls.fn.playbooks.map((p) => `<span class="mini-tag">${p}</span>`).join(' ')}</span></div>
-    <div class="kv-row"><span class="kv-key">Turn-1 scars</span><span class="kv-val">${scars.map((s) => `<span class="mini-tag tag-teal">${s.id}</span>`).join(' ')}</span></div>
+    <div class="kv-row"><span class="kv-key">Guides supplied</span><span class="kv-val">${cls.fn.playbooks.map((p) => `<span class="mini-tag">${p}</span>`).join(' ')}</span></div>
+    <div class="kv-row"><span class="kv-key">Checks for this request</span><span class="kv-val">${scars.map((s) => `<span class="mini-tag tag-teal">${s.id}</span>`).join(' ')}</span></div>
   `;
 
   toolOutputEl.innerHTML = `
