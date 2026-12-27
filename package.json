@@ -1,18 +1,27 @@
 {
   "name": "agent-intent-router",
   "version": "1.0.0",
-  "description": "Three-layer department classifier and deterministic intent, tool, and playbook router.",
+  "description": "Three-layer intent router with a typed tool catalog (domains, input schemas, risk and approval flags, execution tiers), scoped context packs and context-size guards.",
   "type": "module",
   "exports": "./src/index.js",
-  "bin": { "agent-intent-router": "./src/cli.js" },
-  "files": ["src", "config", ".env.example"],
-  "engines": { "node": ">=22" },
+  "bin": {
+    "agent-intent-router": "./src/cli.js"
+  },
+  "files": [
+    "src",
+    "config",
+    ".env.example"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node src/cli.js",
     "test": "node --test",
     "demo": "node src/demo.js",
     "setup": "node src/setup.js",
-    "benchmark": "node src/benchmark.js"
+    "benchmark": "node src/benchmark.js",
+    "build": "node --check showcase/app.js && node --check showcase/section-nav.js && node --check showcase/mkm-uniform-nav.js"
   },
   "license": "MIT"
 }

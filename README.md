@@ -129,6 +129,26 @@ agent-intent-router --classify "/sales prepare for an intro"
 
 Add project entries such as `"monthly-close": { "function": "operations", "pack": { "scope": "Monthly reconciliation" } }` under `projects`. An explicit function wins and a configured project must belong to it. A matching project pack can override its function and sub-function scope. A project slug supplied by a caller can travel with the packet even before a custom pack exists.
 
+## Typed tool catalog and context guards
+
+`config/tool-catalog.example.json` shows the catalog shape. Tools sit in domains. Each tool declares a description, a typed `inputSchema`, a `risk` (`read`, `write`, `external` or `spend`), a `requires_gate` flag and an `execution_tier` (`t0_deterministic`, `t1_fast` or `t2_think`). Callers name a tier, never a model. An optional `functions` list limits a tool to those functions.
+
+```js
+import { createToolCatalog } from './src/index.js'
+import catalog from './config/tool-catalog.example.json' with { type: 'json' }
+
+const tools = createToolCatalog(catalog)
+tools.list({ function: 'build' })                       // scoped list, small enough to inline
+tools.check('dispatch.spawn', { task: 'Fix the bug' })  // { ok: true, value: { task, mode: 'fast' } }
+tools.evaluate('comms.send')                            // { allowed: false, held: true, reason: 'external tool needs approval' }
+tools.scopedPack('build', { maxChars: 2048 })           // one line per tool for a prompt
+```
+
+- **Validation.** A bad risk, tier or schema throws when the catalog loads. `external` and `spend` tools must set `requires_gate`.
+- **Typed input.** `check` fills defaults, rejects unknown keys and checks types and enums.
+- **Fail-closed gate.** `evaluate` lets read-only tools run. Gated tools and unknown tools are held for approval.
+- **Read-size guard.** `checkReadSize` and `guardedRead` refuse to read a file over 60 KB in one piece. They allow it when you give a `startLine` and `endLine`, so one large file cannot flood the working context.
+
 ## Connecting with sibling tools
 
 - [Agent Engine](https://github.com/mohd-km/agent-engine) accepts a packet's `objective` and `tier` as a job's `prompt` and `mode`. Pass the packet's scoped context as part of the prompt with `hasContext: true` only when your host has permission to share it.

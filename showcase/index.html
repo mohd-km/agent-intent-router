@@ -22,11 +22,11 @@
       href="https://fonts.googleapis.com/css2?family=Caudex:wght@400;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/mkm-topbar.css?v=20261223-f1" />
-    <link rel="stylesheet" href="/mkm-typography.css?v=20261223-f1" />
-    <link rel="stylesheet" href="/styles.css?v=20261223-f1" />
-  <link rel="stylesheet" href="./mkm-uniform.css?v=20261225" />
-  <script src="./mkm-uniform-nav.js?v=20261225" defer></script>
+    <link rel="stylesheet" href="/mkm-topbar.css?v=20261227" />
+    <link rel="stylesheet" href="/mkm-typography.css?v=20261227" />
+    <link rel="stylesheet" href="/styles.css?v=20261227" />
+  <link rel="stylesheet" href="./mkm-uniform.css?v=20261227" />
+  <script src="./mkm-uniform-nav.js?v=20261227" defer></script>
 </head>
   <body>
     <header class="mkm-topbar">
@@ -58,7 +58,7 @@
         <div class="container">
           <div class="eyebrow">Open-source demo</div>
           <h1 class="hero-title">Agent Intent Router</h1>
-          <p class="hero-thesis">The Agent Intent Router reads a request and recommends the tools, instructions and checks an assistant needs before it starts. It starts with explicit labels and familiar wording, can reuse a previous decision, and can ask a model to interpret an unfamiliar request. When a job spans specialties, it can name a lead and include a second reviewer’s instructions.</p>
+          <p class="hero-thesis">The Agent Intent Router reads a request and recommends the tools, instructions and checks an assistant needs before it starts. It starts with explicit labels and familiar wording, can reuse a previous decision, and can ask a model to interpret an unfamiliar request. When a job spans specialties, it can name a lead and include a second reviewer’s instructions. Tools come from a typed catalog that lists each tool’s inputs, risk, approval need and execution tier, so a read runs freely and a send waits for approval.</p>
           <div class="hero-actions">
             <a href="#prototype" class="btn btn-primary">Try a sample request</a>
           </div>
@@ -165,7 +165,7 @@
               <!-- 6 Functions Strip -->
               <div class="console-section">
                 <div class="console-section-head">
-                  <span class="panel-label">Six areas of work</span>
+                  <span class="panel-label">Areas of work</span>
                   <span class="result-badge is-ok" id="layer-badge">Step 1 · Match known wording</span>
                 </div>
                 <div class="dept-grid" id="dept-grid">
@@ -243,7 +243,7 @@
             <article class="step-card step-indigo">
               <div class="step-badge">03 &middot; LAYER 3 PACKS, RULES &amp; TOOLS</div>
               <h3>Gather the right tools</h3>
-              <p>The selected category narrows the list of available tools. The router adds relevant working instructions and earlier corrections so the assistant can start with the details that matter for this request.</p>
+              <p>The selected category narrows the typed tool catalog to a short, scoped list. Each tool shows its risk, whether it needs approval and its execution tier (instant, fast or think). The router adds working instructions and earlier corrections, and keeps large files out of the context by reading them in line ranges.</p>
             </article>
           </div>
 
@@ -394,7 +394,7 @@
       </div>
     </footer>
 
-    <script type="module" src="/app.js?v=20261223-f1"></script>
-    <script defer src="/section-nav.js?v=20261223-f1"></script>
+    <script type="module" src="/app.js?v=20261227"></script>
+    <script defer src="/section-nav.js?v=20261227"></script>
   </body>
 </html>
