@@ -88,6 +88,15 @@ const TOOL_DOMAINS = [
   { id: 'finance_ops', name: 'Finance & Documents', keywords: ['invoice', 'tax', 'budget', 'margin', 'reconcile', 'contract', 'nda', 'clause'], mcp: ['google-sheets', 'notion'], cli: ['reconcile-csv.py'], guide: 'Load sheet via API and flag variance > 1%' }
 ];
 
+const TOOL_META = {
+  cloud_devops: { tier: 't1_fast', risk: 'external', gated: true },
+  hyperlocal_commerce: { tier: 't1_fast', risk: 'spend', gated: true },
+  b2b_outreach: { tier: 't1_fast', risk: 'external', gated: true },
+  web_research: { tier: 't2_think', risk: 'read', gated: false },
+  design_ui: { tier: 't1_fast', risk: 'read', gated: false },
+  finance_ops: { tier: 't2_think', risk: 'write', gated: true }
+};
+
 const BASE_SCARS = [
   { id: 'check-001', domain: 'all', cls: 'false_green', rule: 'Never report done, fixed, sent, or live without destination readback (file check, passing test, or live response check).' },
   { id: 'check-002', domain: 'build', cls: 'destructive_shell', rule: 'Never run blanket process kills or push directly to main; stop exact process IDs and merge through a pull request.' },
@@ -301,6 +310,9 @@ function runRouter() {
     <div class="kv-row"><span class="kv-key">Capability domain</span><span class="kv-val"><strong>${tr.domain.name}</strong></span></div>
     <div class="kv-row"><span class="kv-key">MCP connectors</span><span class="kv-val">${tr.domain.mcp.map((m) => `<span class="mini-tag tag-teal">${m}</span>`).join(' ')}</span></div>
     <div class="kv-row"><span class="kv-key">Native CLI tools</span><span class="kv-val">${tr.domain.cli.map((c) => `<span class="mini-tag">${c}</span>`).join(' ')}</span></div>
+    <div class="kv-row"><span class="kv-key">Execution tier</span><span class="kv-val"><span class="mini-tag">${(TOOL_META[tr.domain.id] || {}).tier || 't1_fast'}</span></span></div>
+    <div class="kv-row"><span class="kv-key">Risk and approval</span><span class="kv-val"><span class="mini-tag">${(TOOL_META[tr.domain.id] || {}).risk || 'read'}</span> ${(TOOL_META[tr.domain.id] || {}).gated ? 'Held for approval' : 'Runs without approval'}</span></div>
+    <div class="kv-row"><span class="kv-key">Large files</span><span class="kv-val">Read by line range above 60 KB</span></div>
     <div class="kv-row"><span class="kv-key">Invocation guide</span><span class="kv-val"><code>${tr.domain.guide}</code></span></div>
   `;
 

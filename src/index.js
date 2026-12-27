@@ -6,6 +6,9 @@ import { addTool, auditCatalog, createIntentRouter, loadCatalog } from './catalo
 import { createProvider } from './providers.js'
 import { checkScarVetoes, compileScarVetoes, deduplicateScars, loadScars, matchScars, promoteCorrectionsToScars } from './scars.js'
 
+export { EXECUTION_TIERS, RISK_LEVELS, checkInput, createToolCatalog, validateToolCatalog } from './tool-catalog.js'
+export { MAX_UNBOUNDED_READ_BYTES, checkReadSize, guardedRead } from './read-guard.js'
+
 export const MAX_INLINE_PACK_CHARS = 4096
 
 export function formatContextPack(packet, { maxChars = MAX_INLINE_PACK_CHARS, existingText = '' } = {}) {

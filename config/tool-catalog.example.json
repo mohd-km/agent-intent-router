@@ -1,0 +1,77 @@
+{
+  "domains": {
+    "route": {
+      "description": "Classify a request and build its context pack.",
+      "actions": {
+        "intent": {
+          "description": "Classify a request into a department, capability domain and playbook.",
+          "functions": ["build", "research", "operations"],
+          "risk": "read",
+          "requires_gate": false,
+          "execution_tier": "t0_deterministic",
+          "inputSchema": {
+            "type": "object",
+            "properties": { "query": { "type": "string" } },
+            "required": ["query"]
+          }
+        },
+        "context": {
+          "description": "Build a size-limited context pack for a task.",
+          "risk": "read",
+          "requires_gate": false,
+          "execution_tier": "t0_deterministic",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "task": { "type": "string" },
+              "maxChars": { "type": "integer", "default": 4096 }
+            },
+            "required": ["task"]
+          }
+        }
+      }
+    },
+    "dispatch": {
+      "description": "Hand work to a background agent.",
+      "actions": {
+        "spawn": {
+          "description": "Start a background agent for a bounded task.",
+          "functions": ["build"],
+          "risk": "write",
+          "requires_gate": true,
+          "execution_tier": "t1_fast",
+          "inputSchema": {
+            "type": "object",
+            "properties": { "task": { "type": "string" }, "mode": { "type": "string", "enum": ["fast", "think"], "default": "fast" } },
+            "required": ["task"]
+          }
+        },
+        "think": {
+          "description": "Start a background agent for design, strategy or deep debugging.",
+          "functions": ["build", "research"],
+          "risk": "write",
+          "requires_gate": true,
+          "execution_tier": "t2_think",
+          "inputSchema": { "type": "object", "properties": { "task": { "type": "string" } }, "required": ["task"] }
+        }
+      }
+    },
+    "comms": {
+      "description": "Send messages outside the system.",
+      "actions": {
+        "send": {
+          "description": "Send a message to a person or channel.",
+          "functions": ["network"],
+          "risk": "external",
+          "requires_gate": true,
+          "execution_tier": "t1_fast",
+          "inputSchema": {
+            "type": "object",
+            "properties": { "to": { "type": "string" }, "body": { "type": "string" } },
+            "required": ["to", "body"]
+          }
+        }
+      }
+    }
+  }
+}
