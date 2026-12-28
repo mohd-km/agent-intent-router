@@ -59,6 +59,8 @@ The catalog matches full words, phrases and explicit tool names. It returns a ra
 
 ## CLI and JavaScript
 
+Run the CLI from a checkout with `node src/cli.js ...` (or `npm start -- ...`), or run `npm link` to expose the `agent-intent-router` command on your `PATH`.
+
 ```sh
 npm start -- --classify "/design Review the wireframe"
 npm start -- --tool "Find primary sources for a literature review"
@@ -116,8 +118,6 @@ A selected hosted provider receives only unresolved tasks eligible for fallback 
 | [MCP Connector Hub](https://github.com/mohd-km/mcp-connector-hub) | Finds and loads connectors on demand. |
 | [Memory Hub](https://github.com/mohd-km/memory-hub) | Tracks tasks, job state and approvals. |
 
-[MIT license](LICENSE).
-
 ## Functions and context packs
 
 `config/functions.json` is the canonical example for **build**, **research**, **network**, **operations**, **health** and **personal**. Copy it to `<data-dir>/functions.json` to edit function aliases, keyword matches, legacy mappings and project packs without editing the package. Set `defaultFunction` to a configured function ID to handle otherwise unclassified requests. JavaScript hosts can pass the same object as `createRouter({ functionCatalog })`. The classifier adds `function`, `sub_function` and `project` to its response and preserves `department` for existing consumers.
@@ -154,3 +154,5 @@ tools.scopedPack('build', { maxChars: 2048 })           // one line per tool for
 - [Agent Engine](https://github.com/mohd-km/agent-engine) accepts a packet's `objective` and `tier` as a job's `prompt` and `mode`. Pass the packet's scoped context as part of the prompt with `hasContext: true` only when your host has permission to share it.
 - [MCP Connector Hub](https://github.com/mohd-km/mcp-connector-hub) uses `hub_tools({connector})` for discovery, then `hub_call({connector, tool, arguments})` for execution. In your host, map a work packet's `route.tools[].id` to your connector ID and tool name, and confirm the discovered schema before calling.
 - [Memory Hub](https://github.com/mohd-km/memory-hub) can provide an authorized continuation. Run `hub-track context-handoff cli "<context-id>" "Review the follow-up"`, then pass the returned brief to `agent-intent-router --pack --function build --project sample` as the request argument.
+
+[MIT license](LICENSE).
