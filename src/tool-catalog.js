@@ -1,10 +1,23 @@
 /**
- * Typed tool catalog. Each tool belongs to a domain and declares a typed input schema,
- * a risk level, a gate flag and an execution tier. Callers look tools up by scope and
- * ask for a gate decision before running anything. They never pick a model.
+ * Typed action registry. Each action belongs to a domain and declares a typed input schema,
+ * a risk level, a gate flag and an execution tier. Callers look actions up by scope and
+ * ask for a gate decision before running anything. They never pick a model: the registry
+ * rejects model fields and concrete model names so the model stays a runtime choice.
  */
-export const RISK_LEVELS = Object.freeze(['read', 'write', 'external', 'spend'])
+export const RISK_LEVELS = Object.freeze(['read', 'write', 'outward', 'spend', 'destructive'])
+export const GATED_RISKS = Object.freeze(['outward', 'spend', 'destructive'])
 export const EXECUTION_TIERS = Object.freeze(['t0_deterministic', 't1_fast', 't2_think'])
+/** Older catalogs used `external`. It now means `outward`. */
+const RISK_ALIASES = Object.freeze({ external: 'outward' })
+const MODEL_FIELDS = ['model', 'models', 'model_id', 'modelId', 'provider_model']
+const MODEL_NAME = /\b(?:gpt-?\d[\w.-]*|o[134](?:-mini|-pro)?\b|claude[\w.-]*|gemini-[\w.-]+|llama-?\d[\w.-]*|mistral-[\w.-]+|mixtral[\w.-]*|qwen\d?[\w.-]*|deepseek[\w.-]*|sonnet-?\d[\w.-]*|opus-?\d[\w.-]*|haiku-?\d[\w.-]*)\b/i
+
+/** Return the first hardcoded model reference in an action, or null. */
+export function findModelReference(action) {
+  for (const field of MODEL_FIELDS) if (action && Object.hasOwn(action, field)) return `field "${field}"`
+  const hit = MODEL_NAME.exec(JSON.stringify(action ?? {}))
+  return hit ? `model name "${hit[0]}"` : null
+}
 
 const idPattern = /^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$/
 const types = new Set(['string', 'number', 'integer', 'boolean', 'array', 'object'])
@@ -36,16 +49,22 @@ export function validateToolCatalog(catalog) {
       const id = `${domain}.${name}`
       if (!idPattern.test(name)) throw new Error(`Invalid tool id: ${id}`)
       if (typeof action.description !== 'string' || !action.description.trim()) throw new Error(`${id}: description is required`)
-      if (!RISK_LEVELS.includes(action.risk)) throw new Error(`${id}: risk must be one of ${RISK_LEVELS.join(', ')}`)
+      const risk = RISK_ALIASES[action.risk] ?? action.risk
+      if (!RISK_LEVELS.includes(risk)) throw new Error(`${id}: risk must be one of ${RISK_LEVELS.join(', ')}`)
       if (!EXECUTION_TIERS.includes(action.execution_tier)) throw new Error(`${id}: execution_tier must be one of ${EXECUTION_TIERS.join(', ')}`)
       if (typeof action.requires_gate !== 'boolean') throw new Error(`${id}: requires_gate must be true or false`)
-      if (['external', 'spend'].includes(action.risk) && !action.requires_gate) {
-        throw new Error(`${id}: ${action.risk} tools must set requires_gate`)
+      if (GATED_RISKS.includes(risk) && !action.requires_gate) {
+        throw new Error(`${id}: ${risk} tools must set requires_gate`)
+      }
+      const modelReference = findModelReference(action)
+      if (modelReference) throw new Error(`${id}: hardcoded ${modelReference}; name a tier instead`)
+      if (action.handler !== undefined && (typeof action.handler !== 'string' || !action.handler.trim())) {
+        throw new Error(`${id}: handler must be a path`)
       }
       if (action.functions !== undefined && (!Array.isArray(action.functions) || action.functions.some(f => typeof f !== 'string'))) {
         throw new Error(`${id}: functions must be a list of names`)
       }
-      entries.push({ ...action, id, domain, name, functions: action.functions ?? [], inputSchema: checkSchema(action.inputSchema, id) })
+      entries.push({ ...action, risk, id, domain, name, functions: action.functions ?? [], inputSchema: checkSchema(action.inputSchema, id) })
     }
   }
   return entries

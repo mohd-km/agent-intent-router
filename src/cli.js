@@ -1,6 +1,12 @@
 #!/usr/bin/env node
+import { readFileSync } from 'node:fs'
+import { basename, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { createRouter, auditCatalog, checkScarVetoes, loadCatalog, registerTool, promoteCorrectionsToScars } from './index.js'
+import {
+  createRouter, auditCatalog, auditRegistryDrift, checkScarVetoes, collectScripts, compileBriefs, loadCatalog,
+  loadPlaybooks, registerTool, promoteCorrectionsToScars
+} from './index.js'
 import { settings } from './settings.js'
 
 const help = `agent-intent-router [mode] [options] <request>
@@ -15,6 +21,9 @@ const help = `agent-intent-router [mode] [options] <request>
   --record-feedback TAG Save a department correction for the request
   --score-feedback      Show local score boosts for the request
   --audit-coverage      Check for gaps in the tool catalog
+  --audit-drift DIR     Compare a scripts folder with the action registry (see --registry)
+  --registry FILE       Action registry for --audit-drift (default: config/tool-catalog.example.json)
+  --compile-briefs DIR  Compile playbook frontmatter into per-function briefs
   --add-tool ID DOMAIN  Register a local tool
   --kind mcp|native     Set the registered tool's kind (default: mcp)
   --keyword WORD        Add a keyword or phrase (repeatable)
@@ -39,6 +48,7 @@ async function main() {
       'check-veto': { type: 'boolean' },
       'record-feedback': { type: 'string' }, 'score-feedback': { type: 'boolean' },
       'audit-coverage': { type: 'boolean' }, 'add-tool': { type: 'boolean' },
+      'audit-drift': { type: 'boolean' }, registry: { type: 'string' }, 'compile-briefs': { type: 'boolean' },
       kind: { type: 'string' }, keyword: { type: 'string', multiple: true },
       app: { type: 'string' }, channel: { type: 'string' }, title: { type: 'string' },
       function: { type: 'string' }, 'sub-function': { type: 'string' }, project: { type: 'string' },
@@ -49,7 +59,7 @@ async function main() {
     process.stdout.write(help)
     return
   }
-  const modes = ['route', 'tool', 'classify', 'batch', 'pack', 'promote-scars', 'check-veto', 'audit-coverage', 'add-tool', 'record-feedback', 'score-feedback']
+  const modes = ['route', 'tool', 'classify', 'batch', 'pack', 'promote-scars', 'check-veto', 'audit-coverage', 'audit-drift', 'compile-briefs', 'add-tool', 'record-feedback', 'score-feedback']
   const chosen = modes.filter(mode => values[mode])
   if (chosen.length > 1) throw new Error('Choose one mode')
   const mode = chosen[0] ?? 'route'
@@ -67,6 +77,15 @@ async function main() {
     if (!text.trim()) throw new Error('Supply a command to check with --check-veto')
     result = checkScarVetoes(text, { dataDir })
     if (!result.allowed) process.exitCode = 3
+  } else if (mode === 'audit-drift') {
+    if (positionals.length !== 1) throw new Error('Expected --audit-drift DIR')
+    const registryFile = values.registry ?? fileURLToPath(new URL('../config/tool-catalog.example.json', import.meta.url))
+    const registry = JSON.parse(readFileSync(registryFile, 'utf8'))
+    result = auditRegistryDrift(registry, collectScripts(positionals[0], { prefix: basename(resolve(positionals[0])) }))
+    if (!result.ok) process.exitCode = 1
+  } else if (mode === 'compile-briefs') {
+    if (positionals.length !== 1) throw new Error('Expected --compile-briefs DIR')
+    result = compileBriefs(loadPlaybooks(positionals[0]))
   } else if (mode === 'audit-coverage') {
     if (positionals.length) throw new Error('The audit takes no request text')
     result = auditCatalog(loadCatalog(dataDir))

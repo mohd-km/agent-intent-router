@@ -6,7 +6,7 @@ I adapted this open-source edition from the private Digital Brain system I use d
 
 [Try the browser demo](https://router.mohammed-km.in)
 
-## Quick start
+## Quickstart
 
 Use Node.js 22 or newer. The package has no npm dependencies.
 
@@ -19,7 +19,13 @@ npm run demo
 npm run setup
 ```
 
-The demo uses a temporary cache and works offline. Setup writes a local `.env` and defaults to the offline mock. Choose `rules` to skip fallback entirely.
+The demo uses a temporary cache and works offline. Setup writes a local `.env` and defaults to the offline mock. Choose `rules` to skip fallback entirely. You can also copy the example file by hand:
+
+```sh
+cp .env.example .env
+node src/cli.js --pack "Fix the failing unit tests in the login API"
+node src/cli.js --compile-briefs config/playbooks
+```
 
 ![Terminal capture showing directive, rules, mock and cached classifications](docs/screenshot-desktop.png)
 
@@ -73,6 +79,8 @@ npm start -- --promote-scars
 npm start -- --promote-scars --apply
 npm start -- --check-veto "git status"
 npm start -- --audit-coverage
+npm start -- --audit-drift ./scripts
+npm start -- --compile-briefs config/playbooks
 npm start -- --add-tool issue-board version-control --kind native --keyword "ticket tracker"
 ```
 
@@ -97,7 +105,22 @@ Call `await router.recordFeedback(text, department)` on a corrected route. Use `
 
 Corrections stay in `data/feedback/` by default. Each file stores the corrected tag and up to 24 normalized terms from the cleaned request, indexed by a request hash. A repeat correction for the same normalized request replaces its earlier entry. Treat the stored terms as local data and use synthetic text in shared examples.
 
-## Fallback options
+## Configuration
+
+Every setting is optional. The router reads `.env` in the working directory, and real environment variables win over the file. Nothing in the package points at a personal path, account or address.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `ROUTER_PROVIDER` | `mock` | Fallback for unresolved requests: `mock`, `rules`, `claude`, `codex`, `gemini`, `ollama` or `api`. |
+| `ROUTER_BASE_URL` | empty | Endpoint for `ollama` or `api`. |
+| `ROUTER_MODEL` | empty | Model ID for `ollama` or `api`. This is the only place a model is named, and it is a runtime choice. |
+| `ROUTER_API_KEY` | empty | Key for `api`, if your endpoint needs one. |
+| `ROUTER_DATA_DIR` | `data` | Local cache, feedback, scars and your own `functions.json`. |
+| `ROUTER_TIMEOUT_MS` | `20000` | Fallback request timeout. |
+
+Your own files live in the data directory or are passed in code: `functions.json` for functions and projects, an action registry shaped like `config/tool-catalog.example.json`, a playbooks folder shaped like `config/playbooks/`, and an optional health ledger file.
+
+### Fallback options
 
 | Provider | Setup |
 | --- | --- |
@@ -129,9 +152,23 @@ agent-intent-router --classify "/sales prepare for an intro"
 
 Add project entries such as `"monthly-close": { "function": "operations", "pack": { "scope": "Monthly reconciliation" } }` under `projects`. An explicit function wins and a configured project must belong to it. A matching project pack can override its function and sub-function scope. A project slug supplied by a caller can travel with the packet even before a custom pack exists.
 
-## Typed tool catalog and context guards
+## Typed action registry
 
-`config/tool-catalog.example.json` shows the catalog shape. Tools sit in domains. Each tool declares a description, a typed `inputSchema`, a `risk` (`read`, `write`, `external` or `spend`), a `requires_gate` flag and an `execution_tier` (`t0_deterministic`, `t1_fast` or `t2_think`). Callers name a tier, never a model. An optional `functions` list limits a tool to those functions.
+`config/tool-catalog.example.json` is a sample registry with 9 domains and 20 actions (routing, dispatch, messages, data, deploys, billing, people, docs and machines). It shows how a team can put hundreds of internal APIs behind one contract, so an agent sees a short, typed, scoped list instead of guessing at scripts.
+
+Each action declares:
+
+| Field | Values |
+| --- | --- |
+| `description` | One plain sentence. |
+| `risk` | `read`, `write`, `outward`, `spend` or `destructive`. Older catalogs that say `external` are read as `outward`. |
+| `requires_gate` | `true` or `false`. `outward`, `spend` and `destructive` actions must be gated. |
+| `execution_tier` | `t0_deterministic` (no model), `t1_fast` or `t2_think`. |
+| `inputSchema` | A typed object schema with defaults, enums and required fields. |
+| `functions` | Optional list of functions allowed to see the action. |
+| `handler` | Optional path to the script behind the action, used by the drift audit. |
+
+The registry refuses `model` fields and concrete model names anywhere in an action. Callers name a tier, and the host picks the model at run time.
 
 ```js
 import { createToolCatalog } from './src/index.js'
@@ -140,14 +177,63 @@ import catalog from './config/tool-catalog.example.json' with { type: 'json' }
 const tools = createToolCatalog(catalog)
 tools.list({ function: 'build' })                       // scoped list, small enough to inline
 tools.check('dispatch.spawn', { task: 'Fix the bug' })  // { ok: true, value: { task, mode: 'fast' } }
-tools.evaluate('comms.send')                            // { allowed: false, held: true, reason: 'external tool needs approval' }
-tools.scopedPack('build', { maxChars: 2048 })           // one line per tool for a prompt
+tools.evaluate('infra.restart')                         // { allowed: false, held: true, reason: 'destructive tool needs approval' }
+tools.scopedPack('build', { maxChars: 2048 })           // one line per action for a prompt
 ```
 
-- **Validation.** A bad risk, tier or schema throws when the catalog loads. `external` and `spend` tools must set `requires_gate`.
+- **Validation.** A bad risk, tier, schema, handler or model reference throws when the registry loads.
 - **Typed input.** `check` fills defaults, rejects unknown keys and checks types and enums.
-- **Fail-closed gate.** `evaluate` lets read-only tools run. Gated tools and unknown tools are held for approval.
+- **Fail-closed gate.** `evaluate` lets read-only actions run. Gated and unknown actions are held for approval.
 - **Read-size guard.** `checkReadSize` and `guardedRead` refuse to read a file over 60 KB in one piece. They allow it when you give a `startLine` and `endLine`, so one large file cannot flood the working context.
+
+### Drift audit
+
+`auditRegistryDrift(registry, scripts)` compares the registry with the scripts on disk. It lists callable scripts with no registry entry, handlers that point at missing files, and a coverage percentage. Shared libraries opt out with an `@internal` marker near the top (`// @internal` or `# @internal`).
+
+```sh
+node src/cli.js --audit-drift ./scripts --registry ./my-registry.json
+```
+
+The command exits with code 1 when it finds drift, so it can run in CI.
+
+## Playbook briefs
+
+Playbooks declare the functions they serve in frontmatter:
+
+```md
+---
+title: Release checklist
+functions: [build, operations]
+priority: 10
+---
+```
+
+`compileBriefs(loadPlaybooks(dir))` turns them into one brief per function, at most 2,200 characters each. Playbooks marked `functions: [all]` join every brief. Each playbook gets a fair share of the budget, so one long playbook cannot crowd out the others. Pass the result to `createRouter({ briefs })` and each work packet carries the brief for its function.
+
+## Health and scars
+
+`createHealthLedger({ file })` records action outcomes. An action that fails twice in 24 hours is `degraded`; three failures in a row make it `failing`. A failure code seen twice becomes a scar. `ledger.warning()` returns one short line (at most 320 characters) such as:
+
+```text
+Health: homeostasis=failing (1 open); failing=deploy.release(3x); scars=deploy.release:TIMEOUT(3x); Prefer another path or hold these for review.
+```
+
+Pass the ledger to `createRouter({ health })`. Work packets and `formatContextPack` then include the warning, so the next agent routes around a broken path.
+
+## Tier-0 short-circuit
+
+`createTier0Router({ registry, handlers, fallback, health })` answers known request shapes with plain code before any model call. Only `t0_deterministic` actions can have a handler. A gated action is held, not run. A request with no match, rejected arguments or a failing handler goes to your fallback, and the failure is recorded in the health ledger.
+
+```js
+const tier0 = createTier0Router({
+  registry: tools,
+  fallback: async text => askYourModel(text),
+  handlers: {
+    'deploy.status': { match: /^status of ([\w-]+)$/i, args: m => ({ service: m[1] }), run: ({ service }) => lookUp(service) }
+  }
+})
+await tier0.route('status of billing-api')  // { tier: 't0_deterministic', action: 'deploy.status', tokens: 0, result }
+```
 
 ## Connecting with sibling tools
 

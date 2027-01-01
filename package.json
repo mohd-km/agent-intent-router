@@ -1,7 +1,7 @@
 {
   "name": "agent-intent-router",
   "version": "1.0.0",
-  "description": "Three-layer intent router with a typed tool catalog (domains, input schemas, risk and approval flags, execution tiers), scoped context packs and context-size guards.",
+  "description": "Intent router with a typed action registry (risk, approval gate, execution tier, drift audit), playbook briefs, a health and scar feedback loop and a zero-token Tier-0 short-circuit.",
   "type": "module",
   "exports": "./src/index.js",
   "bin": {

@@ -1,18 +1,30 @@
 {
+  "$comment": "Sample action registry. Nine domains show how a team can put hundreds of internal APIs behind one typed contract: every action names a risk, a gate flag and an execution tier, never a model. Handlers are paths the drift audit checks against your scripts folder.",
   "domains": {
     "route": {
       "description": "Classify a request and build its context pack.",
       "actions": {
         "intent": {
           "description": "Classify a request into a department, capability domain and playbook.",
-          "functions": ["build", "research", "operations"],
+          "functions": [
+            "build",
+            "research",
+            "operations"
+          ],
           "risk": "read",
           "requires_gate": false,
           "execution_tier": "t0_deterministic",
+          "handler": "scripts/route-intent.js",
           "inputSchema": {
             "type": "object",
-            "properties": { "query": { "type": "string" } },
-            "required": ["query"]
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ]
           }
         },
         "context": {
@@ -20,13 +32,21 @@
           "risk": "read",
           "requires_gate": false,
           "execution_tier": "t0_deterministic",
+          "handler": "scripts/route-context.js",
           "inputSchema": {
             "type": "object",
             "properties": {
-              "task": { "type": "string" },
-              "maxChars": { "type": "integer", "default": 4096 }
+              "task": {
+                "type": "string"
+              },
+              "maxChars": {
+                "type": "integer",
+                "default": 4096
+              }
             },
-            "required": ["task"]
+            "required": [
+              "task"
+            ]
           }
         }
       }
@@ -36,23 +56,54 @@
       "actions": {
         "spawn": {
           "description": "Start a background agent for a bounded task.",
-          "functions": ["build"],
+          "functions": [
+            "build"
+          ],
           "risk": "write",
           "requires_gate": true,
           "execution_tier": "t1_fast",
+          "handler": "scripts/dispatch-spawn.js",
           "inputSchema": {
             "type": "object",
-            "properties": { "task": { "type": "string" }, "mode": { "type": "string", "enum": ["fast", "think"], "default": "fast" } },
-            "required": ["task"]
+            "properties": {
+              "task": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "fast",
+                  "think"
+                ],
+                "default": "fast"
+              }
+            },
+            "required": [
+              "task"
+            ]
           }
         },
         "think": {
           "description": "Start a background agent for design, strategy or deep debugging.",
-          "functions": ["build", "research"],
+          "functions": [
+            "build",
+            "research"
+          ],
           "risk": "write",
           "requires_gate": true,
           "execution_tier": "t2_think",
-          "inputSchema": { "type": "object", "properties": { "task": { "type": "string" } }, "required": ["task"] }
+          "handler": "scripts/dispatch-spawn.js",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "task": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "task"
+            ]
+          }
         }
       }
     },
@@ -61,14 +112,396 @@
       "actions": {
         "send": {
           "description": "Send a message to a person or channel.",
-          "functions": ["network"],
-          "risk": "external",
+          "functions": [
+            "network"
+          ],
+          "risk": "outward",
           "requires_gate": true,
           "execution_tier": "t1_fast",
+          "handler": "scripts/comms-send.js",
           "inputSchema": {
             "type": "object",
-            "properties": { "to": { "type": "string" }, "body": { "type": "string" } },
-            "required": ["to", "body"]
+            "properties": {
+              "to": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "to",
+              "body"
+            ]
+          }
+        }
+      }
+    },
+    "data": {
+      "description": "Query and export warehouse data.",
+      "actions": {
+        "query": {
+          "description": "Run a saved, parameterised warehouse query.",
+          "functions": [
+            "research",
+            "operations"
+          ],
+          "risk": "read",
+          "requires_gate": false,
+          "execution_tier": "t0_deterministic",
+          "handler": "scripts/data-query.js",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query_id": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "default": 100
+              }
+            },
+            "required": [
+              "query_id"
+            ]
+          }
+        },
+        "export": {
+          "description": "Export a query result to shared storage.",
+          "functions": [
+            "research"
+          ],
+          "risk": "write",
+          "requires_gate": false,
+          "execution_tier": "t0_deterministic",
+          "handler": "scripts/data-export.js",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query_id": {
+                "type": "string"
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "csv",
+                  "json"
+                ],
+                "default": "csv"
+              }
+            },
+            "required": [
+              "query_id"
+            ]
+          }
+        },
+        "summarise": {
+          "description": "Summarise a query result in plain words.",
+          "functions": [
+            "research"
+          ],
+          "risk": "read",
+          "requires_gate": false,
+          "execution_tier": "t1_fast",
+          "handler": "scripts/data-summarise.js",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query_id"
+            ]
+          }
+        }
+      }
+    },
+    "deploy": {
+      "description": "Ship and roll back services.",
+      "actions": {
+        "status": {
+          "description": "Show the live version and health of a service.",
+          "functions": [
+            "build",
+            "operations"
+          ],
+          "risk": "read",
+          "requires_gate": false,
+          "execution_tier": "t0_deterministic",
+          "handler": "scripts/deploy-status.js",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "service"
+            ]
+          }
+        },
+        "release": {
+          "description": "Release a reviewed commit to production.",
+          "functions": [
+            "build"
+          ],
+          "risk": "write",
+          "requires_gate": true,
+          "execution_tier": "t1_fast",
+          "handler": "scripts/deploy-release.js",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string"
+              },
+              "commit": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "service",
+              "commit"
+            ]
+          }
+        },
+        "rollback": {
+          "description": "Roll a service back to its previous release.",
+          "functions": [
+            "build",
+            "operations"
+          ],
+          "risk": "destructive",
+          "requires_gate": true,
+          "execution_tier": "t1_fast",
+          "handler": "scripts/deploy-rollback.js",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "service"
+            ]
+          }
+        }
+      }
+    },
+    "billing": {
+      "description": "Look up invoices and issue refunds.",
+      "actions": {
+        "invoice": {
+          "description": "Fetch an invoice by number.",
+          "functions": [
+            "finance",
+            "operations"
+          ],
+          "risk": "read",
+          "requires_gate": false,
+          "execution_tier": "t0_deterministic",
+          "handler": "scripts/billing-invoice.js",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "invoice": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "invoice"
+            ]
+          }
+        },
+        "refund": {
+          "description": "Issue a refund against a paid invoice.",
+          "functions": [
+            "finance"
+          ],
+          "risk": "spend",
+          "requires_gate": true,
+          "execution_tier": "t1_fast",
+          "handler": "scripts/billing-refund.js",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "invoice": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "invoice",
+              "amount"
+            ]
+          }
+        }
+      }
+    },
+    "people": {
+      "description": "Directory lookups and access changes.",
+      "actions": {
+        "lookup": {
+          "description": "Find a colleague's team, role and working hours.",
+          "risk": "read",
+          "requires_gate": false,
+          "execution_tier": "t0_deterministic",
+          "handler": "scripts/people-lookup.js",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "grant": {
+          "description": "Grant a colleague access to a system.",
+          "functions": [
+            "operations"
+          ],
+          "risk": "write",
+          "requires_gate": true,
+          "execution_tier": "t1_fast",
+          "handler": "scripts/people-grant.js",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "person": {
+                "type": "string"
+              },
+              "system": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "person",
+              "system"
+            ]
+          }
+        }
+      }
+    },
+    "docs": {
+      "description": "Search and publish internal documentation.",
+      "actions": {
+        "search": {
+          "description": "Search internal documentation by keyword.",
+          "risk": "read",
+          "requires_gate": false,
+          "execution_tier": "t0_deterministic",
+          "handler": "scripts/docs-search.js",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        "draft": {
+          "description": "Draft a design note from a brief.",
+          "functions": [
+            "build",
+            "research"
+          ],
+          "risk": "write",
+          "requires_gate": false,
+          "execution_tier": "t2_think",
+          "handler": "scripts/docs-draft.js",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "brief": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "brief"
+            ]
+          }
+        },
+        "publish": {
+          "description": "Publish a page to the public help centre.",
+          "functions": [
+            "build"
+          ],
+          "risk": "outward",
+          "requires_gate": true,
+          "execution_tier": "t1_fast",
+          "handler": "scripts/docs-publish.js",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "page"
+            ]
+          }
+        }
+      }
+    },
+    "infra": {
+      "description": "Inspect and repair running machines.",
+      "actions": {
+        "health": {
+          "description": "Report machine health and open incidents.",
+          "functions": [
+            "operations"
+          ],
+          "risk": "read",
+          "requires_gate": false,
+          "execution_tier": "t0_deterministic",
+          "handler": "scripts/infra-health.js",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "host": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "restart": {
+          "description": "Restart one named service on one host.",
+          "functions": [
+            "operations"
+          ],
+          "risk": "destructive",
+          "requires_gate": true,
+          "execution_tier": "t0_deterministic",
+          "handler": "scripts/infra-restart.js",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "host": {
+                "type": "string"
+              },
+              "service": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "host",
+              "service"
+            ]
           }
         }
       }

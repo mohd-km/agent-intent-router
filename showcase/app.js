@@ -7,7 +7,7 @@ const FUNCTIONS = [
     color: '#0f766e',
     domain: 'Engineering & Visual Simplicity',
     defaults: 'worktree: true · prefer: code_heavy · check: 390px + 1280px',
-    slice: 'cloud_infrastructure.md, software_qa_e2e.md',
+    slice: 'Release checklist, Software QA',
     budget: '1,380 tok (vs 5,200 full · 73% saved)',
     playbooks: ['rapid_fullstack_scaffolding.md', 'software_qa_e2e.md'],
     keywords: ['fix', 'bug', 'test', 'deploy', 'cloudflare', 'vercel', 'script', 'api', 'refactor', 'code', 'git', 'build', 'ui', 'css', 'layout', 'mobile', 'favicon', 'responsive']
@@ -20,7 +20,7 @@ const FUNCTIONS = [
     color: '#1d4ed8',
     domain: 'Reality & Epistemology',
     defaults: 'read_only: true · prefer: long_context',
-    slice: 'deep_research_desk.md, source_verification.md',
+    slice: 'Research brief, Source checks',
     budget: '1,120 tok (vs 5,200 full · 78% saved)',
     playbooks: ['deep_research_synthesis.md', 'source_verification.md'],
     keywords: ['paper', 'arxiv', 'compare', 'literature', 'study', 'benchmark', 'analyze', 'research', 'crawl']
@@ -33,7 +33,7 @@ const FUNCTIONS = [
     color: '#b45309',
     domain: 'Systems, Risk & Downside Protection',
     defaults: 'approval_gate: spend|infra · zero_decimals',
-    slice: 'finance_reconciliation.md, reminders_protocol.md',
+    slice: 'Monthly reconciliation, Reminders',
     budget: '1,240 tok (vs 5,200 full · 76% saved)',
     playbooks: ['unit_economics_reconciliation.md', 'contract_review_checklist.md'],
     keywords: ['invoice', 'tax', 'budget', 'revenue', 'margin', 'cost', 'pricing', 'expense', 'pay', 'reconcile', 'contract', 'nda', 'clause', 'dns', 'server', 'systemd', 'sync', 'backup', 'cron', 'uptime']
@@ -46,7 +46,7 @@ const FUNCTIONS = [
     color: '#be123c',
     domain: 'Relationships & Asymmetric Leverage',
     defaults: 'approval_gate: outward · voice: human',
-    slice: 'people_network_graph.md, outreach_messaging.md',
+    slice: 'People directory, Customer reply',
     budget: '1,090 tok (vs 5,200 full · 79% saved)',
     playbooks: ['outreach_messaging.md', 'b2b_enrichment.md'],
     keywords: ['lead', 'founder', 'apollo', 'email', 'outreach', 'pitch', 'crm', 'intro', 'referral', 'prospect', 'contact', 'meeting']
@@ -59,7 +59,7 @@ const FUNCTIONS = [
     color: '#7c3aed',
     domain: 'Storytelling & Signal',
     defaults: 'voice: human · zero_slop: true',
-    slice: 'human_writing.md, storytelling.md',
+    slice: 'Plain writing, Storytelling',
     budget: '980 tok (vs 5,200 full · 81% saved)',
     playbooks: ['human_writing.md', 'storytelling.md'],
     keywords: ['blog', 'essay', 'post', 'linkedin', 'launch', 'copy', 'newsletter', 'campaign', 'readme', 'article']
@@ -72,7 +72,7 @@ const FUNCTIONS = [
     color: '#047857',
     domain: 'Attention & Longevity',
     defaults: 'privacy: strict · no_layer2_llm',
-    slice: 'health_tracker.md, shopping_preferences.md',
+    slice: 'Health log, Shopping preferences',
     budget: '940 tok (vs 5,200 full · 82% saved)',
     playbooks: ['google_tasks_reminders.md', 'shopping_preferences.md'],
     keywords: ['grocery', 'milk', 'olive oil', 'flight', 'doctor', 'gym', 'workout', 'sleep', 'remind', 'shopping', 'order', 'dinner']
@@ -82,16 +82,16 @@ const FUNCTIONS = [
 const TOOL_DOMAINS = [
   { id: 'cloud_devops', name: 'Cloud, Hosting & DevOps', keywords: ['deploy', 'cloudflare', 'vercel', 'dns', 'git', 'server', 'fix', 'bug', 'test', 'build'], mcp: ['cloudflare', 'github'], cli: ['wrangler', 'vercel', 'gh', 'git'], guide: 'router --tool "deploy" -> native gh / wrangler CLI' },
   { id: 'hyperlocal_commerce', name: 'Hyperlocal & Commerce', keywords: ['grocery', 'price', 'compare', 'olive oil', 'milk', 'food', 'order', 'delivery', 'store', 'medicine'], mcp: ['instamart', 'bigbasket', 'zepto', 'google-maps'], cli: ['quick-commerce-compare.cjs'], guide: 'mcp_tools(connector="instamart"|"bigbasket") -> compare basket' },
-  { id: 'b2b_outreach', name: 'B2B & Outreach', keywords: ['lead', 'founder', 'apollo', 'email', 'prospect', 'outreach', 'crm', 'company', 'intro'], mcp: ['apollo', 'hunter', 'linkedin'], cli: ['b2b-enricher.py'], guide: 'mcp_tools(connector="apollo"|"hunter") -> verify & draft' },
+  { id: 'contacts_crm', name: 'Contacts & CRM', keywords: ['customer', 'account', 'email', 'crm', 'company', 'reply', 'ticket'], mcp: ['crm', 'helpdesk'], cli: ['contact-lookup.js'], guide: 'mcp_tools(connector="crm") -> look up, then draft a reply for approval' },
   { id: 'web_research', name: 'Web & Deep Research', keywords: ['paper', 'arxiv', 'research', 'crawl', 'literature', 'benchmark', 'study', 'analyze', 'scrape'], mcp: ['arxiv', 'tavily', 'firecrawl', 'reddit'], cli: ['fast-web-extractor.py'], guide: 'mcp_tools(connector="arxiv"|"tavily") -> structured notes' },
   { id: 'design_ui', name: 'Visual & Frontend QA', keywords: ['ui', 'css', 'layout', 'mobile', 'favicon', 'logo', 'responsive', 'design'], mcp: ['chrome-devtools-mcp'], cli: ['playwright-verify.cjs'], guide: 'Check 1280px + 390px rendered screenshots via Playwright MCP' },
   { id: 'finance_ops', name: 'Finance & Documents', keywords: ['invoice', 'tax', 'budget', 'margin', 'reconcile', 'contract', 'nda', 'clause'], mcp: ['google-sheets', 'notion'], cli: ['reconcile-csv.py'], guide: 'Load sheet via API and flag variance > 1%' }
 ];
 
 const TOOL_META = {
-  cloud_devops: { tier: 't1_fast', risk: 'external', gated: true },
+  cloud_devops: { tier: 't1_fast', risk: 'outward', gated: true },
   hyperlocal_commerce: { tier: 't1_fast', risk: 'spend', gated: true },
-  b2b_outreach: { tier: 't1_fast', risk: 'external', gated: true },
+  contacts_crm: { tier: 't1_fast', risk: 'outward', gated: true },
   web_research: { tier: 't2_think', risk: 'read', gated: false },
   design_ui: { tier: 't1_fast', risk: 'read', gated: false },
   finance_ops: { tier: 't2_think', risk: 'write', gated: true }
@@ -113,12 +113,43 @@ const RECURRING_CORRECTIONS = [
 
 const SAMPLES = [
   { label: 'Fix login bug & run tests', text: 'Fix the login retry bug and run unit tests before deploying to Cloudflare' },
-  { label: 'Find founder email & draft intro', text: 'Find verified email for the founder on Apollo and draft a short intro note' },
+  { label: 'Status of a service (Tier 0)', text: 'status of billing-api' },
+  { label: 'Draft a customer reply', text: 'Look up the customer account in the CRM and draft a reply about ticket 204' },
   { label: 'Reconcile monthly invoices', text: 'Reconcile monthly invoice totals and check variance against budget' },
   { label: 'Compare grocery prices', text: 'Compare prices for extra virgin olive oil and milk across grocery stores' },
   { label: 'Search arXiv papers', text: 'Search recent arXiv papers on speculative decoding and benchmark latency' },
   { label: 'Ambiguous follow-up note', text: 'Can you look into the thing we discussed yesterday afternoon and tidy it up?' }
 ];
+
+// Tier 0: known request shapes answered by plain code, before any model call.
+const TIER0_HANDLERS = [
+  { action: 'deploy.status', pattern: /^(?:status|health) of ([\w-]+)$/i, answer: m => `${m[1]} is live on release 42, healthy for 6 days` },
+  { action: 'billing.invoice', pattern: /^(?:show|fetch) invoice ([\w-]+)$/i, answer: m => `Invoice ${m[1]}: paid, INR 18,400` }
+];
+
+// Health ledger sample: one action keeps timing out, so routing prompts carry a warning.
+const HEALTH = { action: 'deploy.release', failures: 3, code: 'TIMEOUT' };
+const HEALTH_FUNCTIONS = ['build', 'ops'];
+
+// Registry sample: 9 domains, 20 typed actions, every script covered or marked internal.
+const REGISTRY = { domains: 9, actions: 20, coverage: 100, internal: 2 };
+
+// Department brief sizes compiled from playbook frontmatter (limit 2,200 characters).
+const BRIEF_CHARS = { build: 516, research: 402, ops: 781, network: 468, content: 390, health: 355 };
+
+function tier0(text) {
+  const clean = String(text || '').trim();
+  for (const h of TIER0_HANDLERS) {
+    const m = h.pattern.exec(clean);
+    if (m) return { action: h.action, answer: h.answer(m) };
+  }
+  return null;
+}
+
+function healthWarning(fnId) {
+  if (!HEALTH_FUNCTIONS.includes(fnId)) return '';
+  return `Health: homeostasis=failing (1 open); failing=${HEALTH.action}(${HEALTH.failures}x); scars=${HEALTH.action}:${HEALTH.code}(${HEALTH.failures}x)`;
+}
 
 let scarsPromoted = false;
 
@@ -159,6 +190,11 @@ function matchScars(text, fnId, limit = 4) {
 function classify(text) {
   const clean = String(text || '').trim();
   const lower = clean.toLowerCase();
+  const t0 = tier0(clean);
+  if (t0) {
+    const fn = FUNCTIONS.find((f) => f.id === 'ops');
+    return { fn, layer: 0, aliasUsed: null, reason: `Tier 0: ${t0.action} answered by code · ${t0.answer}`, latency: 'Code, 0 tokens', tokens: 0, matched: [], t0 };
+  }
 
   for (const fn of FUNCTIONS) {
     if (lower.startsWith(fn.prefix + ' ') || lower === fn.prefix || lower.startsWith(fn.id + ':')) {
@@ -268,7 +304,11 @@ function runRouter() {
     `;
   }).join('');
 
-  if (cls.layer === 1) {
+  if (cls.layer === 0) {
+    layerBadgeEl.textContent = 'Tier 0 · Answered by code, no model';
+    layerBadgeEl.className = 'result-badge is-ok';
+    flowRouteBadgeEl.textContent = `Tier 0 · ${cls.t0.action} · 0 tokens`;
+  } else if (cls.layer === 1) {
     layerBadgeEl.textContent = cls.aliasUsed
       ? `Layer 1 · Alias ${cls.aliasUsed} -> ${cls.fn.id}`
       : `Layer 1 · Deterministic (${cls.latency})`;
@@ -284,10 +324,10 @@ function runRouter() {
   packBadgeEl.textContent = cls.aliasUsed ? `${cls.aliasUsed} -> ${cls.fn.id}` : cls.fn.id;
   toolLatencyBadgeEl.textContent = tr.latency;
 
-  document.getElementById('r-s1-title').textContent = cls.layer === 1 ? cls.fn.label : 'Unclassified';
-  document.getElementById('r-s1-sub').textContent = cls.aliasUsed ? `alias ${cls.aliasUsed} · rule match` : (cls.layer === 1 ? 'Matched a rule' : 'Check for a saved decision');
-  document.getElementById('r-s2-title').textContent = cls.layer === 1 ? 'Skipped (Hit)' : 'Model or saved result';
-  document.getElementById('r-s2-sub').textContent = cls.layer === 1 ? 'No LLM needed' : 'Sample saved result';
+  document.getElementById('r-s1-title').textContent = cls.layer === 0 ? 'Tier 0 handler' : (cls.layer === 1 ? cls.fn.label : 'Unclassified');
+  document.getElementById('r-s1-sub').textContent = cls.layer === 0 ? cls.t0.action : (cls.aliasUsed ? `alias ${cls.aliasUsed} · rule match` : (cls.layer === 1 ? 'Matched a rule' : 'Check for a saved decision'));
+  document.getElementById('r-s2-title').textContent = cls.layer === 2 ? 'Model or saved result' : 'Skipped (Hit)';
+  document.getElementById('r-s2-sub').textContent = cls.layer === 2 ? 'Sample saved result' : 'No LLM needed';
   document.getElementById('r-s3-title').textContent = cls.fn.label + ' guides';
   document.getElementById('r-s3-sub').textContent = `${cls.fn.playbooks.length} guides · ${scars.length} checks`;
   document.getElementById('r-s4-title').textContent = tr.domain.name.slice(0, 18);
@@ -303,6 +343,8 @@ function runRouter() {
     <div class="kv-row"><span class="kv-key">Instruction limit</span><span class="kv-val">${cls.fn.budget}</span></div>
     <div class="kv-row"><span class="kv-key">Worker defaults</span><span class="kv-val"><code>${cls.fn.defaults}</code></span></div>
     <div class="kv-row"><span class="kv-key">Guides supplied</span><span class="kv-val">${cls.fn.playbooks.map((p) => `<span class="mini-tag">${p}</span>`).join(' ')}</span></div>
+    <div class="kv-row"><span class="kv-key">Function brief</span><span class="kv-val">${BRIEF_CHARS[cls.fn.id] || 400} of 2,200 characters, compiled from playbook frontmatter</span></div>
+    <div class="kv-row"><span class="kv-key">Health warning</span><span class="kv-val">${healthWarning(cls.fn.id) ? `<code>${healthWarning(cls.fn.id)}</code>` : 'All actions healthy'}</span></div>
     <div class="kv-row"><span class="kv-key">Checks for this request</span><span class="kv-val">${scars.map((s) => `<span class="mini-tag tag-teal">${s.id}</span>`).join(' ')}</span></div>
   `;
 
@@ -312,6 +354,7 @@ function runRouter() {
     <div class="kv-row"><span class="kv-key">Native CLI tools</span><span class="kv-val">${tr.domain.cli.map((c) => `<span class="mini-tag">${c}</span>`).join(' ')}</span></div>
     <div class="kv-row"><span class="kv-key">Execution tier</span><span class="kv-val"><span class="mini-tag">${(TOOL_META[tr.domain.id] || {}).tier || 't1_fast'}</span></span></div>
     <div class="kv-row"><span class="kv-key">Risk and approval</span><span class="kv-val"><span class="mini-tag">${(TOOL_META[tr.domain.id] || {}).risk || 'read'}</span> ${(TOOL_META[tr.domain.id] || {}).gated ? 'Held for approval' : 'Runs without approval'}</span></div>
+    <div class="kv-row"><span class="kv-key">Registry drift</span><span class="kv-val">${REGISTRY.actions} actions in ${REGISTRY.domains} domains · ${REGISTRY.coverage}% of scripts covered · ${REGISTRY.internal} internal libraries skipped</span></div>
     <div class="kv-row"><span class="kv-key">Large files</span><span class="kv-val">Read by line range above 60 KB</span></div>
     <div class="kv-row"><span class="kv-key">Invocation guide</span><span class="kv-val"><code>${tr.domain.guide}</code></span></div>
   `;
