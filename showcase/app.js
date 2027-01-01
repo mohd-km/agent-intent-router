@@ -9,7 +9,7 @@ const FUNCTIONS = [
     defaults: 'worktree: true · prefer: code_heavy · check: 390px + 1280px',
     slice: 'Release checklist, Software QA',
     budget: '1,380 tok (vs 5,200 full · 73% saved)',
-    playbooks: ['rapid_fullstack_scaffolding.md', 'software_qa_e2e.md'],
+    playbooks: ['App scaffolding', 'Software QA'],
     keywords: ['fix', 'bug', 'test', 'deploy', 'cloudflare', 'vercel', 'script', 'api', 'refactor', 'code', 'git', 'build', 'ui', 'css', 'layout', 'mobile', 'favicon', 'responsive']
   },
   {
@@ -22,7 +22,7 @@ const FUNCTIONS = [
     defaults: 'read_only: true · prefer: long_context',
     slice: 'Research brief, Source checks',
     budget: '1,120 tok (vs 5,200 full · 78% saved)',
-    playbooks: ['deep_research_synthesis.md', 'source_verification.md'],
+    playbooks: ['Research synthesis', 'Source checks'],
     keywords: ['paper', 'arxiv', 'compare', 'literature', 'study', 'benchmark', 'analyze', 'research', 'crawl']
   },
   {
@@ -35,7 +35,7 @@ const FUNCTIONS = [
     defaults: 'approval_gate: spend|infra · zero_decimals',
     slice: 'Monthly reconciliation, Reminders',
     budget: '1,240 tok (vs 5,200 full · 76% saved)',
-    playbooks: ['unit_economics_reconciliation.md', 'contract_review_checklist.md'],
+    playbooks: ['Reconciliation', 'Contract review'],
     keywords: ['invoice', 'tax', 'budget', 'revenue', 'margin', 'cost', 'pricing', 'expense', 'pay', 'reconcile', 'contract', 'nda', 'clause', 'dns', 'server', 'systemd', 'sync', 'backup', 'cron', 'uptime']
   },
   {
@@ -48,7 +48,7 @@ const FUNCTIONS = [
     defaults: 'approval_gate: outward · voice: human',
     slice: 'People directory, Customer reply',
     budget: '1,090 tok (vs 5,200 full · 79% saved)',
-    playbooks: ['outreach_messaging.md', 'b2b_enrichment.md'],
+    playbooks: ['Customer reply', 'People directory'],
     keywords: ['lead', 'founder', 'apollo', 'email', 'outreach', 'pitch', 'crm', 'intro', 'referral', 'prospect', 'contact', 'meeting']
   },
   {
@@ -61,7 +61,7 @@ const FUNCTIONS = [
     defaults: 'voice: human · zero_slop: true',
     slice: 'Plain writing, Storytelling',
     budget: '980 tok (vs 5,200 full · 81% saved)',
-    playbooks: ['human_writing.md', 'storytelling.md'],
+    playbooks: ['Plain writing', 'Storytelling'],
     keywords: ['blog', 'essay', 'post', 'linkedin', 'launch', 'copy', 'newsletter', 'campaign', 'readme', 'article']
   },
   {
@@ -74,7 +74,7 @@ const FUNCTIONS = [
     defaults: 'privacy: strict · no_layer2_llm',
     slice: 'Health log, Shopping preferences',
     budget: '940 tok (vs 5,200 full · 82% saved)',
-    playbooks: ['google_tasks_reminders.md', 'shopping_preferences.md'],
+    playbooks: ['Reminders', 'Shopping preferences'],
     keywords: ['grocery', 'milk', 'olive oil', 'flight', 'doctor', 'gym', 'workout', 'sleep', 'remind', 'shopping', 'order', 'dinner']
   }
 ];
